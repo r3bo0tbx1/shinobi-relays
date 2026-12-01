@@ -2165,6 +2165,12 @@
             border-color: rgba(168, 217, 139, 0.22);
         }
 
+        .platform-midnightbsd {
+            color: #b8c6ff;
+            background: rgba(184, 198, 255, 0.09);
+            border-color: rgba(184, 198, 255, 0.22);
+        }
+
         .asn-chip {
             color: #9bd4ff;
             background: rgba(88, 166, 255, 0.08);
