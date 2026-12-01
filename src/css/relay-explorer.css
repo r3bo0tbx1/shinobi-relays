@@ -223,7 +223,9 @@
 .relay-card .ipv4 .detail-value, .relay-card .ipv6 .detail-value { font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace; font-size: 0.76rem; }
 .relay-card .ipv6 .copy-text { white-space: normal; overflow-wrap: anywhere; }
 .relay-card .platform-chip, .relay-card .asn-chip { padding: 0; border: 0; background: none; box-shadow: none; }
-.relay-card .platform-chip .chip-icon { display: none; }
+.relay-card .platform-chip { gap: 6px; white-space: normal; overflow: visible; }
+.relay-card .platform-chip .chip-icon { display: inline-flex; flex: 0 0 16px; width: 16px; height: 18px; border: 0; background: none; box-shadow: none; }
+.relay-card .platform-chip > span:last-child { min-width: 0; overflow-wrap: anywhere; }
 .relay-card .bridge-capability-grid { gap: 0 20px; border-top: 1px solid #303844; }
 .relay-card .bridge-capability-tile { min-height: 58px; padding: 10px 0; border: 0; border-bottom: 1px solid #29333f; border-radius: 0; background: none; }
 .relay-card .bridge-capability-tile::before { display: none; }
