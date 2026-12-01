@@ -182,7 +182,8 @@
                 NetBSD: 'flag',
                 DragonFlyBSD: 'bug',
                 SunOS: 'sun',
-                Haiku: 'leaf'
+                Haiku: 'leaf',
+                MidnightBSD: 'moon-star'
             };
             return map[platformName(os)] || 'server-cog';
         }
