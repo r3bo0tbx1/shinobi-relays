@@ -40,7 +40,7 @@ Guard and middle roles are resolved dynamically from the current Onionoo flags, 
 - Automatic Guard, Middle, and Exit role classification
 - Regional health summaries
 - Compact project links and mobile section navigation
-- Public relay map with responsive location clusters and a static PNG fallback
+- Public relay map with region views, responsive location clusters, and a static PNG fallback
 - Map zoom, drag and keyboard panning, persistent selection, and an expanded atlas dialog
 - Cards and comparison-table views sharing the same search, role filters, and sorting
 - Sortable table headings, pinned relay names and headers, and a locally remembered view preference

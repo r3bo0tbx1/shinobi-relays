@@ -2,6 +2,8 @@
     let inventory = [];
     let live = { state: 'loading' };
     let selected = [];
+    let mapRegion = 'world';
+    let restoreMapFocus = true;
     let view = 'cards';
     let tableSort = { key: 'region', direction: 1 };
     let tableComparator;
@@ -53,6 +55,11 @@
     }
 
     function openRelay(relay) {
+        const dialog = document.getElementById('atlasDialog');
+        if (dialog?.open) {
+            restoreMapFocus = false;
+            dialog.close();
+        }
         const search = document.getElementById('relaySearch');
         if (search) {
             search.value = '';
@@ -136,7 +143,7 @@
         const relays = names.map(name => inventory.find(relay => relay.name === name)).filter(Boolean);
         const title = relays.length === 1 ? relays[0].location : `${relays.length} nearby public relays`;
         panel.replaceChildren(node('span', 'SELECTED LOCATION', 'explorer-eyebrow'), node('h3', title));
-        const back = node('button', '← All locations', 'explorer-link atlas-back');
+        const back = node('button', '← Map overview', 'explorer-link atlas-back');
         back.type = 'button';
         back.addEventListener('click', () => renderSelection([]));
         panel.append(back);
@@ -153,12 +160,17 @@
     }
 
     function renderMapOverview(panel) {
-        const publicRelays = inventory.filter(relay => relay.kind === 'public');
-        const counts = summarizeRelayInventory(inventory);
-        panel.replaceChildren(node('span', 'PUBLIC RELAY FOOTPRINT', 'explorer-eyebrow'), node('h3', `${publicRelays.length} relays. ${counts.countries} countries.`));
+        const publicRelays = mapMembers();
+        const counts = summarizeRelayInventory(publicRelays);
+        const region = relayMapRegions.find(item => item.id === mapRegion);
+        panel.replaceChildren(node('span', mapRegion === 'world' ? 'PUBLIC RELAY FOOTPRINT' : region.label.toUpperCase(), 'explorer-eyebrow'), node('h3', `${publicRelays.length} relay${publicRelays.length === 1 ? '' : 's'}. ${counts.countries} countr${counts.countries === 1 ? 'y' : 'ies'}.`));
         const regions = new Map();
-        for (const relay of publicRelays) regions.set(relay.region, (regions.get(relay.region) || 0) + 1);
-        const labels = { 'asia-oceania': 'Asia-Oceania', africa: 'Africa', 'north-america': 'North America', 'south-america': 'South America' };
+        for (const relay of publicRelays) {
+            const key = mapRegion === 'world' ? relayMapRegion(relay) : relay.country || 'Location pending';
+            regions.set(key, (regions.get(key) || 0) + 1);
+        }
+        const labels = Object.fromEntries(relayMapRegions.map(item => [item.id, item.label]));
+        labels.unmapped = 'Location pending';
         const breakdown = node('div', undefined, 'atlas-region-breakdown');
         for (const [region, count] of regions) {
             const row = node('div', undefined, 'atlas-region-row');
@@ -188,6 +200,33 @@
             marker.classList.toggle('is-selected', active);
             marker.setAttribute('aria-pressed', String(active));
         });
+        updateMapRegions();
+    }
+
+    function mapMembers() {
+        return inventory.filter(relay => relay.kind === 'public' && (mapRegion === 'world' || relayMapRegion(relay) === mapRegion));
+    }
+
+    function updateMapRegions() {
+        document.querySelectorAll('[data-map-view]').forEach(button => {
+            const active = button.dataset.mapView === mapRegion;
+            button.classList.toggle('active', active);
+            button.setAttribute('aria-pressed', String(active));
+        });
+    }
+
+    function selectMapRegion(region) {
+        if (!relayMapRegions.some(item => item.id === region)) return;
+        mapRegion = region;
+        Object.assign(camera, region === 'world' ? { zoom: 1, x: 600, y: 242 } : fitRelayMap(mapMembers()));
+        renderMap();
+        renderSelection([]);
+    }
+
+    function focusMapRelays(relays) {
+        Object.assign(camera, fitRelayMap(relays));
+        renderMap();
+        renderSelection(relays.map(relay => relay.name));
     }
 
     function cameraBounds() {
@@ -215,10 +254,7 @@
     }
 
     function resetMap() {
-        camera.zoom = 1;
-        camera.x = 600;
-        camera.y = 242;
-        renderMap();
+        selectMapRegion('world');
     }
 
     function renderMap() {
@@ -237,9 +273,9 @@
         if (zoomLabel && zoomLabel.textContent !== zoomText) zoomLabel.textContent = zoomText;
         document.getElementById('atlasZoomOut').disabled = camera.zoom <= 1;
         document.getElementById('atlasZoomIn').disabled = camera.zoom >= 4;
-        const threshold = 46 * scale;
-        const groups = inventory.filter(relay => relay.kind === 'public' && Array.isArray(relay.coordinates) && relay.coordinates.length === 2 && relay.coordinates.every(Number.isFinite) && relay.coordinates[0] >= -60 && relay.coordinates[0] <= 85 && Math.abs(relay.coordinates[1]) <= 180).map(relay => ({
-            relays: [relay], x: (relay.coordinates[1] + 180) / 360 * 1200, y: (85 - relay.coordinates[0]) / 145 * 484,
+        const threshold = 38 * scale;
+        const groups = relayMapLocations(mapMembers()).map(relay => ({
+            relays: [relay], ...relayMapPosition(relay),
         }));
         let merged = true;
         while (merged) {
@@ -266,16 +302,23 @@
             const visible = group.x >= bounds.x && group.x <= bounds.x + bounds.width && group.y >= bounds.y && group.y <= bounds.y + bounds.height;
             const label = group.relays.length === 1 ? `Shinobi${group.relays[0].name}, ${group.relays[0].location}` : `${group.relays.length} public relays: ${group.relays.map(relay => relay.name).join(', ')}`;
             const marker = svgNode('g', { transform: `translate(${group.x.toFixed(2)} ${group.y.toFixed(2)})`, tabindex: visible ? 0 : -1, role: 'button', class: `atlas-marker${planned ? ' is-planned' : ''}${running ? ' is-running' : ''}${offline ? ' is-offline' : ''}`, 'aria-label': label, 'aria-hidden': String(!visible), 'data-relay-count': group.relays.length, 'data-names': group.relays.map(relay => relay.name).join('|') });
+            const title = svgNode('title', {});
+            title.textContent = `${label} · ${group.relays.map(relay => stateFor(relay).text).filter((state, index, values) => values.indexOf(state) === index).join(', ')}`;
             const hit = svgNode('circle', { r: (22 * scale).toFixed(2), class: 'atlas-marker-hit' });
             const ring = svgNode('circle', { r: ((group.relays.length > 1 ? 13 : 8) * scale).toFixed(2), class: 'atlas-marker-ring' });
             const dot = svgNode('circle', { r: ((group.relays.length > 1 ? 9 : 4) * scale).toFixed(2), class: 'atlas-marker-dot' });
-            marker.append(hit, ring, dot);
+            marker.append(title, hit, ring, dot);
             if (group.relays.length > 1) {
                 const text = svgNode('text', { 'text-anchor': 'middle', dy: '.35em', 'font-size': (10 * scale).toFixed(2) });
                 text.textContent = group.relays.length;
                 marker.append(text);
+            } else {
+                const nearRight = group.x > bounds.x + bounds.width * 0.72;
+                const caption = svgNode('text', { x: (nearRight ? -15 : 15) * scale, dy: '.35em', 'text-anchor': nearRight ? 'end' : 'start', 'font-size': 11 * scale, class: 'atlas-marker-caption', 'aria-hidden': 'true' });
+                caption.textContent = String(group.relays[0].location || group.relays[0].name).split(',')[0];
+                marker.append(caption);
             }
-            const activate = () => renderSelection(group.relays.map(relay => relay.name));
+            const activate = () => group.relays.length > 1 ? focusMapRelays(group.relays) : renderSelection(group.relays.map(relay => relay.name));
             marker.addEventListener('click', activate);
             marker.addEventListener('keydown', event => {
                 if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); activate(); }
@@ -336,12 +379,7 @@
             document.dispatchEvent(new CustomEvent('shinobi:sort', { detail: { key, direction: tableSort.key === key ? -tableSort.direction : 1 } }));
         });
     });
-    document.querySelectorAll('#relay-atlas .atlas-location-list a').forEach(link => {
-        link.addEventListener('click', event => {
-            const relay = inventory.find(item => `#relay-${slug(item.name)}` === link.hash);
-            if (relay) { event.preventDefault(); openRelay(relay); }
-        });
-    });
+    document.querySelectorAll('[data-map-view]').forEach(button => button.addEventListener('click', () => selectMapRegion(button.dataset.mapView)));
     document.addEventListener('shinobi:inventory', event => {
         inventory = event.detail;
         renderTable(); renderMap(); renderFleet(); renderSelection(selected);
@@ -415,7 +453,8 @@
         atlas.insertBefore(layout, dialog);
         expand.setAttribute('aria-expanded', 'false');
         document.documentElement.classList.remove('atlas-modal-open');
-        expand.focus({ preventScroll: true });
+        if (restoreMapFocus) expand.focus({ preventScroll: true });
+        restoreMapFocus = true;
         scheduleMap();
     });
     setInterval(() => {
