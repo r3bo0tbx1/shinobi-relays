@@ -12,9 +12,7 @@ test('atlas includes public locations and never maps bridge metadata', () => {
     assert.deepEqual(publicLocations(relays).map(relay => relay.name), ['Kondoru']);
     for (const mode of [true, false]) {
         const html = renderAtlas(relays, mode);
-        assert.ok(html.includes('ShinobiKondoru'));
         assert.ok(html.includes('Coming soon'));
-        assert.ok(html.includes('NoCoordinates'));
         assert.ok(!/SecretBridge|Private location|PRIVATE_HASH/.test(html));
         assert.equal(html.includes('<svg'), mode);
     }
@@ -30,10 +28,10 @@ test('map coordinates are generated as CSS without inline styles', () => {
     assert.ok(!renderAtlas(relays, false).includes('style='));
 });
 
-test('inventory text is escaped in static map links', () => {
-    const html = renderAtlas([{ kind: 'public', name: 'Test', location: '<img src=x onerror=alert(1)>' }], false);
-    assert.ok(html.includes('&lt;img'));
-    assert.ok(!html.includes('<img src=x'));
+test('untrusted relay metadata cannot inject markup into map pins', () => {
+    const html = renderAtlas([{ kind: 'public', name: 'Test"><img src=x onerror=alert(1)>', location: '<img src=x onerror=alert(1)>', coordinates: [0, 0] }], false);
+    assert.ok(html.includes('place-test-img-src-x-onerror-alert-1'));
+    assert.ok(!/<img src=x|onerror=/.test(html));
 });
 
 test('family panels use the existing published IDs and only interactive mode has copy buttons', () => {

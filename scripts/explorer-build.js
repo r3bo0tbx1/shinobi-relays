@@ -1,5 +1,6 @@
 const fs = require('fs');
 const path = require('path');
+const { relayMapRegions, relayMapLocations } = require('../src/js/relay-map.js');
 
 function escapeHTML(value = '') {
   return String(value).replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;').replaceAll("'", '&#39;');
@@ -10,9 +11,7 @@ function relaySlug(name) {
 }
 
 function publicLocations(relays) {
-  return relays.filter(relay => relay.kind === 'public' && Array.isArray(relay.coordinates)
-    && relay.coordinates.length === 2 && relay.coordinates.every(Number.isFinite)
-    && relay.coordinates[0] >= -60 && relay.coordinates[0] <= 85 && Math.abs(relay.coordinates[1]) <= 180);
+  return relayMapLocations(relays);
 }
 
 function locationCSS(relays) {
@@ -25,8 +24,9 @@ function locationCSS(relays) {
 function renderAtlas(relays, interactive) {
   const locations = publicLocations(relays);
   const pins = locations.map(relay => `<span class="atlas-static-pin place-${relaySlug(relay.name)}${relay.comingSoon ? ' is-planned' : ''}" aria-hidden="true"></span>`).join('');
-  const links = relays.filter(relay => relay.kind === 'public').map(relay => `<a href="#relay-${relaySlug(relay.name)}"><span>Shinobi${escapeHTML(relay.name)}</span><span>${escapeHTML(relay.location)}${relay.comingSoon ? ' · Coming soon' : ''}</span></a>`).join('');
+  const regions = relayMapRegions.map(region => `<button type="button" data-map-view="${region.id}" aria-pressed="${region.id === 'world'}"${region.id === 'world' ? ' class="active"' : ''}>${region.label}</button>`).join('');
   return `<div class="atlas-layout${interactive ? '' : ' atlas-static'}">
+    ${interactive ? `<div class="atlas-region-nav" role="group" aria-label="Map region views">${regions}</div>` : ''}
     <div class="atlas-main">
       <div class="atlas-canvas"${interactive ? ' id="relayAtlasCanvas"' : ''}>
         <img class="atlas-land" src="/src/maps/world-land.png?v=__MAP_LAND_VERSION__" width="1200" height="484" alt="World map showing approximate public relay locations" loading="lazy">
@@ -35,7 +35,6 @@ function renderAtlas(relays, interactive) {
       </div>
       ${interactive ? '<div class="atlas-controls" role="group" aria-label="Map controls"><div><button type="button" id="atlasZoomOut" aria-label="Zoom out">−</button><output id="atlasZoomLevel" aria-label="Map zoom">100%</output><button type="button" id="atlasZoomIn" aria-label="Zoom in">+</button><button type="button" id="atlasReset" aria-label="Reset map to world view">World</button></div><button type="button" id="atlasExpand" aria-haspopup="dialog" aria-expanded="false">Expand map ↗</button></div><p id="atlasInteractionHelp" class="atlas-interaction-help">Select a marker. Zoom in for nearby locations; drag or use arrow keys to pan.</p>' : ''}
       <div class="atlas-legend">${interactive ? '<span><span class="legend-dot running"></span>Running</span><span><span class="legend-dot offline"></span>Offline</span>' : '<span><span class="legend-dot"></span>Configured</span>'}<span><span class="legend-dot planned"></span>Coming soon</span></div>
-      <details class="atlas-location-list"><summary>Browse all ${relays.filter(relay => relay.kind === 'public').length} public relay locations</summary><div>${links}</div></details>
     </div>
     ${interactive ? '<aside class="atlas-selection" id="relayAtlasSelection" aria-live="polite"><span class="explorer-eyebrow">PUBLIC RELAY FOOTPRINT</span><h3>Explore the locations</h3><p>The map summary will load with the relay inventory.</p></aside>' : ''}
   </div>${interactive ? '<dialog id="atlasDialog" class="atlas-dialog" aria-labelledby="atlasDialogTitle"><div class="atlas-dialog-heading"><h2 id="atlasDialogTitle">Shinobi relay atlas</h2><button type="button" id="atlasDialogClose" autofocus>Close map ×</button></div></dialog>' : ''}`;

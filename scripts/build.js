@@ -243,6 +243,7 @@ function versionAssets() {
         __SHINOBI_JS_VERSION__: contentVersion(path.join('src', 'js', 'shinobi.js')),
         __RELAY_STATS_JS_VERSION__: contentVersion(path.join('src', 'js', 'relay-stats.js')),
         __RELAY_EXPLORER_JS_VERSION__: contentVersion(path.join('src', 'js', 'relay-explorer.js')),
+        __RELAY_MAP_JS_VERSION__: contentVersion(path.join('src', 'js', 'relay-map.js')),
         __MAP_LAND_VERSION__: contentVersion(path.join('src', 'maps', 'world-land.png')),
         __EXPLORER_CSS_VERSION__: contentVersion(path.join('src', 'css', 'relay-explorer.css')),
         __MAP_POSITIONS_VERSION__: contentVersion(path.join(outputDirName, 'src', 'css', 'relay-positions.css')),
