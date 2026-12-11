@@ -43,3 +43,14 @@ test('a future bridge updates bridge totals and coverage without changing public
 test('empty inventory produces zero counts', () => {
     assert.deepEqual(summarizeRelayInventory([]), Object.fromEntries(Object.keys(expected).map(key => [key, 0])));
 });
+
+test('MX relay migration adds GNU without removing FreeBSD or changing other totals', () => {
+    const current = require('../src/data/relays.json');
+    const mx = current.find(relay => relay.host === 'mx-relay.brokenbotnet.com');
+    assert.ok(mx);
+    assert.equal(mx.os.replace(/^[^\p{L}\p{N}]+/u, '').trim(), 'GNU');
+    assert.ok(current.some(relay => relay.kind === 'public' && relay.os.endsWith(' FreeBSD')));
+    const previous = current.map(relay => relay === mx ? { ...relay, os: '😈 FreeBSD' } : relay);
+    const before = summarizeRelayInventory(previous);
+    assert.deepEqual(summarizeRelayInventory(current), { ...before, platforms: before.platforms + 1 });
+});

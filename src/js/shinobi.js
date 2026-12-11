@@ -34,6 +34,16 @@
             exit: { iconName: 'door-open', label: 'Exit' }
         };
         const customLucideIcons = {
+            BullHead: [
+                ['path', { d: 'M7 10a5 5 0 0 1-4-8 4 4 0 0 0 4 4h10a4 4 0 0 0 4-4 5 5 0 0 1-4 8' }],
+                ['path', { d: 'M6.4 15c-.3-.6-.4-1.3-.4-2 0-4 3-3 3-7' }],
+                ['path', { d: 'M10 12.5v1.6' }],
+                ['path', { d: 'M17.6 15c.3-.6.4-1.3.4-2 0-4-3-3-3-7' }],
+                ['path', { d: 'M14 12.5v1.6' }],
+                ['path', { d: 'M15 22a4 4 0 1 0-3-6.7A4 4 0 1 0 9 22Z' }],
+                ['path', { d: 'M9 18h.01' }],
+                ['path', { d: 'M15 18h.01' }]
+            ],
             Canary: [
                 ['path', { d: 'M16 7h.01' }],
                 ['path', { d: 'M3.4 18H12a8 8 0 0 0 8-8V7a4 4 0 0 0-7.28-2.3L2 20' }],
@@ -178,6 +188,7 @@
             const map = {
                 Linux: 'terminal',
                 FreeBSD: 'flame',
+                GNU: 'bull-head',
                 OpenBSD: 'fish',
                 NetBSD: 'flag',
                 DragonFlyBSD: 'bug',

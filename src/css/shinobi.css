@@ -2135,6 +2135,12 @@
             border-color: rgba(255, 155, 140, 0.22);
         }
 
+        .platform-gnu {
+            color: #d4a574;
+            background: rgba(212, 165, 116, 0.09);
+            border-color: rgba(212, 165, 116, 0.22);
+        }
+
         .platform-openbsd {
             color: #ffd166;
             background: rgba(255, 209, 102, 0.09);
