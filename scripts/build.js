@@ -99,9 +99,16 @@ function readRelayData() {
   return data;
 }
 
+function renderPlatform(name) {
+  const label = escapeHTML(name);
+  return `<span class="platform-chip" data-platform="${label}">${label}</span>`;
+}
+
 function renderDetails(rows) {
   return rows.map(([label, value, code = false]) => {
-    const renderedValue = code ? `<code>${escapeHTML(value || 'N/A')}</code>` : escapeHTML(value || 'N/A');
+    let renderedValue = escapeHTML(value || 'N/A');
+    if (label === 'Platform') renderedValue = renderPlatform(value);
+    else if (code) renderedValue = `<code>${renderedValue}</code>`;
     const className = String(label).toLowerCase().replaceAll(/[^a-z0-9]+/g, '-');
     return `<div class="detail-row detail-${className}"><dt>${escapeHTML(label)}</dt><dd>${renderedValue}</dd></div>`;
   }).join('');
@@ -116,15 +123,10 @@ function renderRelayCard(relay) {
   const relaySlug = String(relay.name || 'unknown').toLowerCase().replaceAll(/[^a-z0-9]+/g, '-');
   const detailsId = `relay-details-${relaySlug}`;
   const detailsTitleId = `${detailsId}-title`;
-  const quickFacts = isBridge
-    ? [
-        stripLeadingEmoji(relay.distribution) || 'Unknown distribution',
-        'Obfs4 transport',
-      ]
-    : [
-        relay.location || 'Unknown location',
-        stripLeadingEmoji(relay.os) || 'Unknown platform',
-      ];
+  const platform = stripLeadingEmoji(relay.os) || 'Unknown platform';
+  const firstFact = isBridge
+    ? stripLeadingEmoji(relay.distribution) || 'Unknown distribution'
+    : relay.location || 'Unknown location';
   const rows = isBridge
     ? [
         ['Fingerprint', relay.fingerprint || 'Awaiting fingerprint', true],
@@ -138,7 +140,7 @@ function renderRelayCard(relay) {
         ['IPv4', relay.ipv4, true],
         ['IPv6', relay.ipv6, true],
         ['Location', relay.location],
-        ['Platform', stripLeadingEmoji(relay.os)],
+        ['Platform', platform],
         ['ASN', relay.asn, true],
       ];
   const metrics = relay.fingerprint
@@ -158,7 +160,8 @@ function renderRelayCard(relay) {
     '</header>',
     `<p class="relay-description">${escapeHTML(relay.tooltip || 'Tor relay operated by the Shinobi fleet.')}</p>`,
     '<div class="quick-facts">',
-    ...quickFacts.map(fact => `<span>${escapeHTML(fact)}</span>`),
+    `<span>${escapeHTML(firstFact)}</span>`,
+    isBridge ? '<span>Obfs4 transport</span>' : renderPlatform(platform),
     '</div>',
     `<button class="relay-details-trigger" type="button" popovertarget="${detailsId}" aria-label="Show technical details for ${escapeHTML(title)}">Technical details</button>`,
     `<div class="relay-details-popover" id="${detailsId}" popover="auto" role="dialog" aria-labelledby="${detailsTitleId}">`,

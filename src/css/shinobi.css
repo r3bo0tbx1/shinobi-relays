@@ -2091,7 +2091,6 @@
             border-color: rgba(255, 255, 255, 0.1);
         }
 
-        .platform-chip,
         .asn-chip {
             display: inline-flex;
             align-items: center;
@@ -2105,76 +2104,6 @@
             color: #edf6ff;
             overflow: hidden;
             text-overflow: ellipsis;
-        }
-
-        .platform-chip .chip-icon,
-        .asn-chip .chip-icon {
-            width: 20px;
-            height: 20px;
-            border-radius: 7px;
-            color: currentColor;
-            background: rgba(255, 255, 255, 0.09);
-            border: 1px solid rgba(255, 255, 255, 0.11);
-        }
-
-        .platform-chip .chip-icon .lucide,
-        .asn-chip .chip-icon .lucide {
-            width: 13px;
-            height: 13px;
-        }
-
-        .platform-linux {
-            color: #7ee787;
-            background: rgba(126, 231, 135, 0.08);
-            border-color: rgba(126, 231, 135, 0.2);
-        }
-
-        .platform-freebsd {
-            color: #ff9b8c;
-            background: rgba(255, 155, 140, 0.09);
-            border-color: rgba(255, 155, 140, 0.22);
-        }
-
-        .platform-gnu {
-            color: #d4a574;
-            background: rgba(212, 165, 116, 0.09);
-            border-color: rgba(212, 165, 116, 0.22);
-        }
-
-        .platform-openbsd {
-            color: #ffd166;
-            background: rgba(255, 209, 102, 0.09);
-            border-color: rgba(255, 209, 102, 0.22);
-        }
-
-        .platform-netbsd {
-            color: #7cc7ff;
-            background: rgba(124, 199, 255, 0.09);
-            border-color: rgba(124, 199, 255, 0.22);
-        }
-
-        .platform-dragonflybsd {
-            color: #c99cff;
-            background: rgba(201, 156, 255, 0.09);
-            border-color: rgba(201, 156, 255, 0.22);
-        }
-
-        .platform-sunos {
-            color: #ffe08a;
-            background: rgba(255, 224, 138, 0.09);
-            border-color: rgba(255, 224, 138, 0.22);
-        }
-
-        .platform-haiku {
-            color: #a8d98b;
-            background: rgba(168, 217, 139, 0.09);
-            border-color: rgba(168, 217, 139, 0.22);
-        }
-
-        .platform-midnightbsd {
-            color: #b8c6ff;
-            background: rgba(184, 198, 255, 0.09);
-            border-color: rgba(184, 198, 255, 0.22);
         }
 
         .asn-chip {

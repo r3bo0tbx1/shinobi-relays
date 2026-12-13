@@ -54,3 +54,15 @@ test('MX relay migration adds GNU without removing FreeBSD or changing other tot
     const before = summarizeRelayInventory(previous);
     assert.deepEqual(summarizeRelayInventory(current), { ...before, platforms: before.platforms + 1 });
 });
+
+test('Midori keeps its identity and adds SerenityOS while DragonFlyBSD remains represented', () => {
+    const current = require('../src/data/relays.json');
+    const br = current.find(relay => relay.host === 'br-relay.brokenbotnet.com');
+    assert.equal(br.name, 'Midori');
+    assert.equal(br.fingerprint, '01DBD999270E5F730AF584BAA89E8328E0F3947F');
+    assert.equal(br.os, '☯ SerenityOS');
+    assert.ok(current.some(relay => relay.kind === 'public' && relay.os.endsWith(' DragonFlyBSD')));
+    const previous = current.map(relay => relay === br ? { ...relay, os: '🐉 DragonFlyBSD' } : relay);
+    const before = summarizeRelayInventory(previous);
+    assert.deepEqual(summarizeRelayInventory(current), { ...before, platforms: before.platforms + 1 });
+});

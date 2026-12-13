@@ -1,12 +1,30 @@
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const path = require('node:path');
+const fs = require('node:fs');
 const { publicLocations, locationCSS, renderAtlas, renderFamilies } = require('../scripts/explorer-build.js');
 const relays = [
     { kind: 'bridge', name: 'SecretBridge', location: 'Private location', coordinates: [10, 20], fingerprint: 'PRIVATE_HASH' },
     { kind: 'public', name: 'Kondoru', location: 'Santiago, Chile', coordinates: [-33.45, -70.67], comingSoon: true },
     { kind: 'public', name: 'NoCoordinates', location: 'Public city' },
 ];
+
+test('every public relay platform has a distinct local icon in the shared stylesheet', () => {
+    const inventory = require('../src/data/relays.json');
+    const cssDir = path.resolve(__dirname, '../src/css');
+    const css = fs.readFileSync(path.join(cssDir, 'relay-explorer.css'), 'utf8');
+    const platforms = new Set(inventory.filter(r => r.kind === 'public').map(r => r.os.replace(/^[^\p{L}\p{N}]+/u, '').trim()));
+    const icons = new Set();
+    for (const name of platforms) {
+        const rule = css.split(`.platform-chip[data-platform="${name}"]`)[1]?.split('}')[0];
+        const icon = rule?.match(/--platform-mark:\s*url\("([^"]+)"\)/)?.[1];
+        assert.ok(icon?.startsWith('../icons/platforms/'), `Missing local icon for ${name}`);
+        const svg = fs.readFileSync(path.resolve(cssDir, icon), 'utf8');
+        assert.match(svg, /<svg\b/);
+        icons.add(svg);
+    }
+    assert.equal(icons.size, platforms.size);
+});
 
 test('atlas includes public locations and never maps bridge metadata', () => {
     assert.deepEqual(publicLocations(relays).map(relay => relay.name), ['Kondoru']);
@@ -45,7 +63,6 @@ test('family panels use the existing published IDs and only interactive mode has
 });
 
 test('family identities are embedded once in the contact section of both templates', () => {
-    const fs = require('node:fs');
     for (const file of ['index.html', 'templates/nojs.html']) {
         const html = fs.readFileSync(path.resolve(__dirname, '..', file), 'utf8');
         assert.ok(!html.includes('family-panel'));
