@@ -2159,6 +2159,12 @@
             border-color: rgba(201, 156, 255, 0.22);
         }
 
+        .platform-serenityos {
+            color: #ff939b;
+            background: rgba(255, 147, 155, 0.09);
+            border-color: rgba(255, 147, 155, 0.22);
+        }
+
         .platform-sunos {
             color: #ffe08a;
             background: rgba(255, 224, 138, 0.09);

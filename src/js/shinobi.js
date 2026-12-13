@@ -34,6 +34,13 @@
             exit: { iconName: 'door-open', label: 'Exit' }
         };
         const customLucideIcons = {
+            Ladyball: [
+                ['circle', { cx: '12', cy: '12', r: '10' }],
+                ['path', { d: 'M12 2a5 5 0 0 0 0 10 5 5 0 0 1 0 10 10 10 0 0 0 0-20Z', fill: 'currentColor', stroke: 'none' }],
+                ['circle', { cx: '5.5', cy: '10', r: '.7', fill: 'currentColor', stroke: 'none' }],
+                ['circle', { cx: '7', cy: '14', r: '1.3', fill: 'currentColor', stroke: 'none' }],
+                ['circle', { cx: '12', cy: '17', r: '2.4', fill: 'currentColor', stroke: 'none' }]
+            ],
             BullHead: [
                 ['path', { d: 'M7 10a5 5 0 0 1-4-8 4 4 0 0 0 4 4h10a4 4 0 0 0 4-4 5 5 0 0 1-4 8' }],
                 ['path', { d: 'M6.4 15c-.3-.6-.4-1.3-.4-2 0-4 3-3 3-7' }],
@@ -192,6 +199,7 @@
                 OpenBSD: 'fish',
                 NetBSD: 'flag',
                 DragonFlyBSD: 'bug',
+                SerenityOS: 'ladyball',
                 SunOS: 'sun',
                 Haiku: 'leaf',
                 MidnightBSD: 'moon-star'
