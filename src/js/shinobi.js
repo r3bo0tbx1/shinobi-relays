@@ -34,23 +34,6 @@
             exit: { iconName: 'door-open', label: 'Exit' }
         };
         const customLucideIcons = {
-            Ladyball: [
-                ['circle', { cx: '12', cy: '12', r: '10' }],
-                ['path', { d: 'M12 2a5 5 0 0 0 0 10 5 5 0 0 1 0 10 10 10 0 0 0 0-20Z', fill: 'currentColor', stroke: 'none' }],
-                ['circle', { cx: '5.5', cy: '10', r: '.7', fill: 'currentColor', stroke: 'none' }],
-                ['circle', { cx: '7', cy: '14', r: '1.3', fill: 'currentColor', stroke: 'none' }],
-                ['circle', { cx: '12', cy: '17', r: '2.4', fill: 'currentColor', stroke: 'none' }]
-            ],
-            BullHead: [
-                ['path', { d: 'M7 10a5 5 0 0 1-4-8 4 4 0 0 0 4 4h10a4 4 0 0 0 4-4 5 5 0 0 1-4 8' }],
-                ['path', { d: 'M6.4 15c-.3-.6-.4-1.3-.4-2 0-4 3-3 3-7' }],
-                ['path', { d: 'M10 12.5v1.6' }],
-                ['path', { d: 'M17.6 15c.3-.6.4-1.3.4-2 0-4-3-3-3-7' }],
-                ['path', { d: 'M14 12.5v1.6' }],
-                ['path', { d: 'M15 22a4 4 0 1 0-3-6.7A4 4 0 1 0 9 22Z' }],
-                ['path', { d: 'M9 18h.01' }],
-                ['path', { d: 'M15 18h.01' }]
-            ],
             Canary: [
                 ['path', { d: 'M16 7h.01' }],
                 ['path', { d: 'M3.4 18H12a8 8 0 0 0 8-8V7a4 4 0 0 0-7.28-2.3L2 20' }],
@@ -187,32 +170,9 @@
             return stripLeadingEmoji(os) || 'Unknown';
         }
 
-        function platformSlug(os = '') {
-            return platformName(os).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'unknown';
-        }
-
-        function platformIcon(os = '') {
-            const map = {
-                Linux: 'terminal',
-                FreeBSD: 'flame',
-                GNU: 'bull-head',
-                OpenBSD: 'fish',
-                NetBSD: 'flag',
-                DragonFlyBSD: 'bug',
-                SerenityOS: 'ladyball',
-                SunOS: 'sun',
-                Haiku: 'leaf',
-                MidnightBSD: 'moon-star'
-            };
-            return map[platformName(os)] || 'server-cog';
-        }
-
         function platformChip(os = '') {
             const name = platformName(os);
-            return createEl('span', { className: `platform-chip platform-${safeClassToken(platformSlug(os))}` },
-                iconNode(platformIcon(os), 'chip-icon'),
-                createEl('span', { text: name })
-            );
+            return createEl('span', { className: 'platform-chip', dataset: { platform: name }, text: name });
         }
 
         function asnChip(asn = '') {
