@@ -138,7 +138,7 @@
                 <div class="stat-box stat-box-platforms">
                     <span class="stat-icon"><i data-lucide="server-cog"></i></span>
                     <div class="stat-value" id="platformStat" data-count="__PLATFORM_COUNT__">0</div>
-                    <div class="stat-label">Platforms</div>
+                    <div class="stat-label">Platform names</div>
                 </div>
                 <div class="stat-box stat-box-asns">
                     <span class="stat-icon"><i data-lucide="waypoints"></i></span>
@@ -166,7 +166,7 @@
                 <span class="emoji-icon"><i data-lucide="server"></i></span>
                 <span class="gradient-text">Primary Relays</span><span class="section-count" id="publicRelaySectionCount">__PUBLIC_COUNT__</span>
             </h2>
-            <p>Primary relays handle public traffic. The <span data-tooltip="Entry nodes with proven stability that clients use for 2-3 months to prevent profiling attacks">
+            <p>Platform names reflect Tor’s configured descriptor field and can differ from the host OS. The <span data-tooltip="Entry nodes with proven stability that clients use for 2-3 months to prevent profiling attacks">
                     <span class="tooltip-underline"><b>Guard</b></span>
                 </span> is your long‑term entry point into the Tor network, and the <span data-tooltip="Final hop where traffic exits to the public internet">
                     <span class="tooltip-underline"><b>Exit</b></span>
@@ -200,7 +200,7 @@
             <div id="relayRegionContainer"></div>
             <p id="relayTableHint" class="table-scroll-hint" hidden>Scroll sideways for all columns. Relay names stay pinned.</p>
             <div id="relayTableRegion" class="relay-table-wrap" role="region" aria-label="Public relay comparison" aria-describedby="relayTableHint" tabindex="0" hidden>
-                <table class="relay-comparison-table"><caption>Public relay inventory and live status</caption><thead><tr><th scope="col"><button type="button" data-table-sort="name">Relay</button></th><th scope="col"><button type="button" data-table-sort="country">Location</button></th><th scope="col"><button type="button" data-table-sort="platform">Platform</button></th><th scope="col"><button type="button" data-table-sort="asn">ASN</button></th><th scope="col"><button type="button" data-table-sort="status">Status</button></th><th scope="col"><button type="button" data-table-sort="fingerprint">Fingerprint</button></th><th scope="col">Details</th></tr></thead><tbody id="relayTableBody"></tbody></table>
+                <table class="relay-comparison-table"><caption>Public relay inventory and live status</caption><thead><tr><th scope="col"><button type="button" data-table-sort="name">Relay</button></th><th scope="col"><button type="button" data-table-sort="country">Location</button></th><th scope="col"><button type="button" data-table-sort="platform">Tor platform</button></th><th scope="col"><button type="button" data-table-sort="asn">ASN</button></th><th scope="col"><button type="button" data-table-sort="status">Status</button></th><th scope="col"><button type="button" data-table-sort="fingerprint">Fingerprint</button></th><th scope="col">Details</th></tr></thead><tbody id="relayTableBody"></tbody></table>
                 <p id="relayTableEmpty" hidden>No relays match these filters.</p>
             </div>
         </section>
