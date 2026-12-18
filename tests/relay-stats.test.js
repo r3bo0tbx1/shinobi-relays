@@ -1,6 +1,6 @@
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
-const { summarizeRelayInventory } = require('../src/js/relay-stats.js');
+const { summarizeRelayInventory, relayFragment, relayFromHash, torPlatformName, platformProjects } = require('../src/js/relay-stats.js');
 
 const inventory = [
     { kind: 'bridge', type: 'bridge' },
@@ -78,4 +78,25 @@ test('Tor platform names are counted once each with an OS fallback', () => {
     const hosts = current.map(({ torPlatform, ...relay }) => relay);
     const baseline = summarizeRelayInventory(hosts);
     assert.deepEqual(summarizeRelayInventory(current), { ...baseline, platforms: baseline.platforms + 5 });
+});
+
+test('public and bridge links resolve to one card and known platforms have project links', () => {
+    const relays = require('../src/data/relays.json');
+    for (const relay of relays) {
+        if (relay.kind === 'public') assert.match(platformProjects.get(torPlatformName(relay)), /^https:/);
+        if (!relay.fingerprint) continue;
+        const id = relayFragment(relay);
+        assert.match(id, /^[A-F0-9]{8}$/);
+        assert.equal(relayFromHash(relays, '#' + id.toLowerCase()), relay);
+    }
+    assert.equal(relayFromHash(relays, '#B05A4E4A').name, 'Kaede');
+});
+
+test('short links must be unique and must leave section anchors alone', () => {
+    const a = { fingerprint: 'abcd1234'.padEnd(40, '0') };
+    const b = { fingerprint: 'abcd3456'.padEnd(40, '0') };
+    assert.equal(relayFromHash([a], '#ABCD'), a);
+    assert.equal(relayFromHash([a, b], '#ABCD'), undefined);
+    assert.equal(relayFromHash([a], '#abc'), undefined);
+    assert.equal(relayFromHash([a], '#relays'), undefined);
 });

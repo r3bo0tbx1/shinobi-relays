@@ -168,12 +168,29 @@
 
         function platformChip(relay) {
             const name = torPlatformName(relay) || 'Unknown';
-            return createEl('span', {
+            const href = platformProjects.get(name);
+            return createEl(href ? 'a' : 'span', {
                 className: 'platform-chip',
                 dataset: { platform: name },
                 title: 'Host OS: ' + stripLeadingEmoji(relay.os),
+                ...(href ? { href, target: '_blank', rel: 'noopener noreferrer' } : {}),
                 text: name
             });
+        }
+
+        function cardLink(relay, table = false) {
+            const url = new URL(location.pathname, location.origin);
+            url.hash = relayFragment(relay);
+            const label = 'Copy link to Shinobi' + relay.name;
+            return createEl('a', {
+                className: table ? 'explorer-link card-link-text' : 'relay-copy-line card-link',
+                href: url.href, title: label, ariaLabel: label,
+                dataset: { copy: url.href }
+            }, table ? 'Copy link' : iconNode('link-2', 'button-icon'));
+        }
+
+        function bridgeChip(method) {
+            return createEl('span', { className: 'bridge-chip', dataset: { method }, text: method });
         }
 
         function asnChip(asn = '') {
@@ -191,12 +208,6 @@
             const summary = document.getElementById('bridgeDistributionSummary');
             if (!summary) return;
             const counts = new Map();
-            const distributionMeta = {
-                Email: { icon: 'mail', className: 'email' },
-                HTTPS: { icon: 'lock', className: 'https' },
-                Telegram: { icon: 'send', className: 'telegram' },
-                Settings: { icon: 'settings', className: 'settings' }
-            };
             bridges.forEach(bridge => {
                 const method = stripLeadingEmoji(bridge.distribution);
                 if (!method) return;
@@ -209,10 +220,8 @@
                 ...Array.from(counts.keys()).filter(method => !preferredOrder.includes(method)).sort()
             ];
             const chips = orderedMethods.map(method => {
-                const meta = distributionMeta[method] || { icon: 'circle', className: 'other' };
-                return createEl('span', { className: `distribution-chip ${safeClassToken(meta.className)}`, title: `${method} distribution` },
-                    iconNode(meta.icon, 'chip-icon'),
-                    createEl('span', { text: method }),
+                return createEl('span', { className: `distribution-chip ${safeClassToken(method)}`, title: `${method} distribution` },
+                    bridgeChip(method),
                     createEl('span', { className: 'distribution-count', text: counts.get(method) })
                 );
             });
@@ -334,7 +343,8 @@
 
         function bridgeCapabilityTile({ iconName, label, value, className = 'identity', href = '' }) {
             const content = [
-                iconNode(iconName, 'capability-icon'),
+                iconName ? iconNode(iconName, 'capability-icon') :
+                    createEl('span', { className: 'capability-icon', attrs: { 'aria-hidden': 'true' } }),
                 createEl('span', { className: 'capability-copy' },
                     createEl('span', { className: 'capability-label', text: label }),
                     createEl('span', { className: 'capability-value', text: value })
@@ -343,7 +353,10 @@
             if (href) {
                 return createEl('a', { className: `bridge-capability-tile ${safeClassToken(className)}`, href, target: '_blank', rel: 'noopener noreferrer' }, content);
             }
-            return createEl('div', { className: `bridge-capability-tile ${safeClassToken(className)}` }, content);
+            return createEl('div', {
+                className: `bridge-capability-tile ${safeClassToken(className)}`,
+                dataset: iconName ? undefined : { method: value }
+            }, content);
         }
 
         function bridgeCapabilityGrid(relay) {
@@ -351,8 +364,8 @@
                 bridgeCapabilityTile({ iconName: 'fingerprint', label: 'Fingerprint', value: 'Hashed', className: 'identity' }),
                 bridgeCapabilityTile({ iconName: 'target', label: 'Purpose', value: 'Stealth Entry', className: 'purpose' }),
                 bridgeCapabilityTile({ iconName: 'satellite', label: 'IPv6', value: 'Enabled', className: 'enabled' }),
-                bridgeCapabilityTile({ iconName: 'send', label: 'Distribution', value: stripLeadingEmoji(relay.distribution), className: 'distribution' }),
-                bridgeCapabilityTile({ iconName: 'shield', label: 'Transport', value: 'Obfs4', className: 'transport' }),
+                bridgeCapabilityTile({ label: 'Distribution', value: stripLeadingEmoji(relay.distribution), className: 'distribution' }),
+                bridgeCapabilityTile({ label: 'Transport', value: 'obfs4', className: 'transport' }),
                 bridgeCapabilityTile({ iconName: 'activity', label: 'Status', value: 'Check →', className: 'status', href: metricsUrl(relay) })
             );
         }
@@ -409,20 +422,26 @@
                 createEl('div', { className: 'relay-badges' },
                     createEl('span', { className: `relay-badge ${safeClassToken(relay.type)}` }, iconNode(badgeMeta.iconName, 'chip-icon'), badgeMeta.label)
                 ),
-                createEl('button', {
-                    className: 'relay-copy-line',
-                    type: 'button',
-                    title: 'Copy relay line',
-                    ariaLabel: 'Copy relay line',
-                    dataset: { copy: relayCopyLine(relay) }
-                }, iconNode('copy', 'button-icon'))
+                createEl('div', { className: 'card-actions' },
+                    cardLink(relay),
+                    createEl('button', {
+                        className: 'relay-copy-line',
+                        type: 'button',
+                        title: 'Copy relay line',
+                        ariaLabel: 'Copy relay line',
+                        dataset: { copy: relayCopyLine(relay) }
+                    }, iconNode('copy', 'button-icon'))
+                )
             );
 
             const detail = relay.kind === 'bridge'
                 ? bridgeCapabilityGrid(relay)
                 : relayDetailGrid(relay);
             card.replaceChildren(
-                createEl('div', { className: 'relay-header' }, titleSection, actions),
+                createEl('div', {
+                    className: 'relay-header',
+                    attrs: { id: relay.fingerprint ? relayFragment(relay) : null }
+                }, titleSection, actions),
                 createEl('div', { className: 'relay-flags', attrs: { 'data-flags': '' } },
                     relay.comingSoon ? statusChip('Coming soon', 'planned-chip') : null
                 ),
@@ -1032,6 +1051,10 @@
             document.addEventListener('click', async (event) => {
                 const button = event.target.closest('[data-copy]');
                 if (!button) return;
+                if (button.tagName === 'A') {
+                    if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+                    event.preventDefault();
+                }
                 const value = button.dataset.copy || '';
                 if (!value) return;
 
@@ -1061,7 +1084,11 @@
                     }, 1600);
                     copyStates.set(button, { children: original, timer });
                 } catch (err) {
-                    console.warn('Clipboard copy failed', err);
+                    if (button.tagName === 'A') {
+                        window.prompt('Copy card link', value);
+                    } else {
+                        console.warn('Clipboard copy failed', err);
+                    }
                 }
             });
 

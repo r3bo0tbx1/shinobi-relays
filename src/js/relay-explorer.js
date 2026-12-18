@@ -4,7 +4,7 @@
     let selected = [];
     let mapRegion = 'world';
     let restoreMapFocus = true;
-    let view = 'cards';
+    let bridgeSort = { key: '', direction: 1 };
     let tableSort = { key: 'region', direction: 1 };
     let tableComparator;
     const camera = { zoom: 1, x: 600, y: 242 };
@@ -35,42 +35,56 @@
         return { text: 'Lookup pending', className: 'unknown' };
     }
 
-    function switchView(next, persist = false) {
-        view = next;
-        if (persist) {
-            try { localStorage.setItem('shinobi.relay-view', next); } catch (_) {}
-        }
-        const cards = document.getElementById('relayRegionContainer');
-        const table = document.getElementById('relayTableRegion');
+    function switchView(group, view, persist = false) {
+        const cards = document.getElementById(group === 'bridge' ? 'bridgeGrid' : 'relayRegionContainer');
+        const table = document.getElementById(group + 'TableRegion');
         if (!cards || !table) return;
         cards.hidden = view !== 'cards';
         table.hidden = view !== 'table';
-        const hint = document.getElementById('relayTableHint');
-        if (hint) hint.hidden = view !== 'table';
-        for (const [id, value] of [['relayCardsView', 'cards'], ['relayTableView', 'table']]) {
-            const button = document.getElementById(id);
-            button?.classList.toggle('active', view === value);
-            button?.setAttribute('aria-pressed', String(view === value));
+        const hint = document.getElementById(group + 'TableHint');
+        if (hint) hint.hidden = table.hidden;
+        for (const suffix of ['Cards', 'Table']) {
+            const button = document.getElementById(group + suffix + 'View');
+            const active = view === suffix.toLowerCase();
+            button?.classList.toggle('active', active);
+            button?.setAttribute('aria-pressed', String(active));
+        }
+        if (persist) {
+            try { localStorage.setItem('shinobi.' + group + '-view', view); } catch (_) {}
         }
     }
 
-    function openRelay(relay) {
-        const dialog = document.getElementById('atlasDialog');
-        if (dialog?.open) {
-            restoreMapFocus = false;
-            dialog.close();
+    function openLinkedCard() {
+        const relay = relayFromHash(inventory, location.hash) ||
+            inventory.find(item => '#relay-' + slug(item.name) === location.hash.toLowerCase());
+        if (relay) openRelay(relay, true);
+    }
+
+    function openRelay(relay, linked = false) {
+        if (relay.kind === 'bridge') {
+            switchView('bridge', 'cards');
+        } else {
+            const dialog = document.getElementById('atlasDialog');
+            if (dialog?.open) {
+                restoreMapFocus = false;
+                dialog.close();
+            }
+            const search = document.getElementById('relaySearch');
+            if (search) {
+                search.value = '';
+                search.dispatchEvent(new Event('input', { bubbles: true }));
+            }
+            document.querySelector('[data-filter="all"]')?.click();
+            switchView('relay', 'cards');
         }
-        const search = document.getElementById('relaySearch');
-        if (search) {
-            search.value = '';
-            search.dispatchEvent(new Event('input', { bubbles: true }));
-        }
-        document.querySelector('[data-filter="all"]')?.click();
-        switchView('cards');
         const card = cardFor(relay);
         if (!card) return;
         const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-        card.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'center' });
+        const frame = card.closest('.inventory-frame');
+        const tall = frame && card.offsetHeight > frame.clientHeight - 36;
+        const behavior = linked || reduced ? 'instant' : 'smooth';
+        card.scrollIntoView({ behavior, block: tall ? 'start' : 'center' });
+        if (tall) frame.scrollIntoView({ behavior, block: 'center' });
         card.tabIndex = -1;
         card.focus({ preventScroll: true });
         if (!reduced) {
@@ -80,22 +94,44 @@
     }
 
     function renderTable() {
-        const body = document.getElementById('relayTableBody');
-        if (!body) return;
-        const byName = new Map(inventory.map(relay => [relay.name, relay]));
+        const byName = new Map(inventory.filter(r => r.kind === 'public').map(r => [r.name, r]));
         const cards = Array.from(document.querySelectorAll('#relays .relay-card:not(.hidden)'));
         if (tableComparator) cards.sort(tableComparator);
-        const rows = cards.map(card => {
-            const relay = byName.get(card.dataset.relayName);
-            if (!relay) return null;
+        renderRows('relay', cards.map(card => byName.get(card.dataset.relayName)).filter(Boolean));
+    }
+
+    function renderBridges() {
+        const bridges = inventory.filter(r => r.kind === 'bridge');
+        const { key, direction } = bridgeSort;
+        if (key) {
+            const value = r => key === 'status' ? stateFor(r).text : stripLeadingEmoji(r[key]);
+            bridges.sort((a, b) => direction * value(a).localeCompare(value(b)));
+        }
+        renderRows('bridge', bridges);
+    }
+
+    function renderRows(group, entries) {
+        const body = document.getElementById(group + 'TableBody');
+        if (!body) return;
+        const rows = entries.map(relay => {
             const row = node('tr');
             row.dataset.relayName = relay.name;
             const identity = node('th');
             identity.scope = 'row';
-            identity.append(node('strong', `Shinobi${relay.name}`), node('small', relay.host || ''));
-            const platform = node('td');
-            platform.append(platformChip(relay));
-            row.append(identity, node('td', relay.location || 'Unknown'), platform, node('td', relay.asn || 'Pending'));
+            identity.append(node('strong', `Shinobi${relay.name}`));
+            if (group === 'bridge') {
+                row.append(identity);
+                for (const method of [stripLeadingEmoji(relay.distribution), 'obfs4']) {
+                    const cell = node('td');
+                    cell.append(bridgeChip(method));
+                    row.append(cell);
+                }
+            } else {
+                identity.append(node('small', relay.host || ''));
+                const platform = node('td');
+                platform.append(platformChip(relay));
+                row.append(identity, node('td', relay.location || 'Unknown'), platform, node('td', relay.asn || 'Pending'));
+            }
             const status = stateFor(relay);
             const statusCell = node('td');
             statusCell.append(node('span', status.text, `explorer-status ${status.className}`));
@@ -114,7 +150,7 @@
                 const copy = node('button', 'Copy', 'table-copy');
                 copy.type = 'button';
                 copy.dataset.copy = relay.fingerprint;
-                copy.setAttribute('aria-label', `Copy Shinobi${relay.name} fingerprint`);
+                copy.setAttribute('aria-label', `Copy Shinobi${relay.name} ${group === 'bridge' ? 'hashed ' : ''}fingerprint`);
                 fingerprintContent.append(copy);
             }
             fingerprint.append(fingerprintContent);
@@ -123,12 +159,12 @@
             button.type = 'button';
             button.setAttribute('aria-label', `View Shinobi${relay.name} card`);
             button.addEventListener('click', () => openRelay(relay));
-            details.append(button);
+            details.append(button, cardLink(relay, true));
             row.append(statusCell, fingerprint, details);
             return row;
-        }).filter(Boolean);
+        });
         body.replaceChildren(...rows);
-        const empty = document.getElementById('relayTableEmpty');
+        const empty = document.getElementById(group + 'TableEmpty');
         if (empty) empty.hidden = rows.length !== 0;
     }
 
@@ -375,8 +411,22 @@
         } else freshness.textContent = live.state === 'failed' ? 'The live lookup failed. Relay details remain available.' : 'Checking live status with Onionoo.';
     }
 
-    document.getElementById('relayCardsView')?.addEventListener('click', () => switchView('cards', true));
-    document.getElementById('relayTableView')?.addEventListener('click', () => { renderTable(); switchView('table', true); });
+    for (const group of ['relay', 'bridge']) {
+        document.getElementById(group + 'CardsView')?.addEventListener('click', () => switchView(group, 'cards', true));
+        document.getElementById(group + 'TableView')?.addEventListener('click', () => switchView(group, 'table', true));
+    }
+    const bridgeHeaders = document.querySelectorAll('[data-bridge-sort]');
+    bridgeHeaders.forEach(button => {
+        button.addEventListener('click', () => {
+            const key = button.dataset.bridgeSort;
+            bridgeSort = { key, direction: bridgeSort.key === key ? -bridgeSort.direction : 1 };
+            for (const header of bridgeHeaders) {
+                const order = bridgeSort.direction === 1 ? 'ascending' : 'descending';
+                header.closest('th').setAttribute('aria-sort', header === button ? order : 'none');
+            }
+            renderBridges();
+        });
+    });
     document.querySelectorAll('[data-table-sort]').forEach(button => {
         button.addEventListener('click', () => {
             const key = button.dataset.tableSort;
@@ -384,17 +434,21 @@
         });
     });
     document.querySelectorAll('[data-map-view]').forEach(button => button.addEventListener('click', () => selectMapRegion(button.dataset.mapView)));
+    window.addEventListener('hashchange', openLinkedCard);
     document.addEventListener('shinobi:inventory', event => {
         inventory = event.detail;
-        renderTable(); renderMap(); renderFleet(); renderSelection(selected);
+        renderTable(); renderBridges(); renderMap(); renderFleet(); renderSelection(selected);
         try {
-            const stored = localStorage.getItem('shinobi.relay-view');
-            if (stored === 'cards' || stored === 'table') switchView(stored);
+            for (const group of ['relay', 'bridge']) {
+                const stored = localStorage.getItem('shinobi.' + group + '-view');
+                if (stored === 'cards' || stored === 'table') switchView(group, stored);
+            }
         } catch (_) {}
+        requestAnimationFrame(openLinkedCard);
     });
     document.addEventListener('shinobi:status', event => {
         live = event.detail;
-        renderTable(); renderMap(); renderFleet(); renderSelection(selected);
+        renderTable(); renderBridges(); renderMap(); renderFleet(); renderSelection(selected);
     });
     document.addEventListener('shinobi:filter', renderTable);
     document.addEventListener('shinobi:sort-state', event => {

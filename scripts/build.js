@@ -1,7 +1,7 @@
 const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
-const { summarizeRelayInventory, torPlatformName } = require('../src/js/relay-stats.js');
+const { summarizeRelayInventory, torPlatformName, platformProjects, relayFragment } = require('../src/js/relay-stats.js');
 const { locationCSS, renderAtlas, renderFamilies } = require('./explorer-build.js');
 
 const root = path.resolve(__dirname, '..');
@@ -101,13 +101,23 @@ function readRelayData() {
 
 function renderPlatform(name, os) {
   const label = escapeHTML(name);
-  return `<span class="platform-chip" data-platform="${label}" title="Host OS: ${escapeHTML(os)}">${label}</span>`;
+  const href = platformProjects.get(name);
+  const attrs = `class="platform-chip" data-platform="${label}" title="Host OS: ${escapeHTML(os)}"`;
+  return href
+    ? `<a ${attrs} href="${escapeHTML(href)}" target="_blank" rel="noopener noreferrer">${label}</a>`
+    : `<span ${attrs}>${label}</span>`;
+}
+
+function bridgeChip(method) {
+  const label = escapeHTML(method);
+  return `<span class="bridge-chip" data-method="${label}">${label}</span>`;
 }
 
 function renderDetails(rows, os) {
   return rows.map(([label, value, code = false]) => {
     let renderedValue = escapeHTML(value || 'N/A');
     if (label === 'Tor platform') renderedValue = renderPlatform(value, os);
+    else if (label === 'Distribution' || label === 'Transport') renderedValue = bridgeChip(value);
     else if (code) renderedValue = `<code>${renderedValue}</code>`;
     const className = String(label).toLowerCase().replaceAll(/[^a-z0-9]+/g, '-');
     return `<div class="detail-row detail-${className}"><dt>${escapeHTML(label)}</dt><dd>${renderedValue}</dd></div>`;
@@ -121,6 +131,7 @@ function renderRelayCard(relay) {
   const title = `Shinobi${relay.name || 'Unknown'} ${relay.emoji || ''}`.trim();
   const kindLabel = isBridge ? 'Bridge' : relay.type === 'exit' ? 'Exit' : 'Middle/Guard';
   const relaySlug = String(relay.name || 'unknown').toLowerCase().replaceAll(/[^a-z0-9]+/g, '-');
+  const fragment = relayFragment(relay);
   const detailsId = `relay-details-${relaySlug}`;
   const detailsTitleId = `${detailsId}-title`;
   const os = stripLeadingEmoji(relay.os);
@@ -132,7 +143,7 @@ function renderRelayCard(relay) {
     ? [
         ['Fingerprint', relay.fingerprint || 'Awaiting fingerprint', true],
         ['Distribution', stripLeadingEmoji(relay.distribution)],
-        ['Transport', 'Obfs4'],
+        ['Transport', 'obfs4'],
         ['IPv6', 'Enabled'],
       ]
     : [
@@ -151,18 +162,18 @@ function renderRelayCard(relay) {
     : '';
 
   return [
-    `<article class="relay-card ${className}" id="relay-${relaySlug}">`,
+    `<article class="relay-card ${className}" id="${escapeHTML(fragment)}">`,
     '<header>',
     '<div class="relay-heading">',
-    `<h4>${escapeHTML(title)}</h4>`,
+    `<h4${relay.fingerprint ? ` id="relay-${relaySlug}"` : ''}><a class="card-permalink" href="#${escapeHTML(fragment)}" title="Link to this card">${escapeHTML(title)}</a></h4>`,
     `<span class="role${relay.comingSoon ? ' is-planned' : ''}">${escapeHTML(role)}</span>`,
     '</div>',
     `<span class="relay-kind">${kindLabel}</span>`,
     '</header>',
     `<p class="relay-description">${escapeHTML(relay.tooltip || 'Tor relay operated by the Shinobi fleet.')}</p>`,
     '<div class="quick-facts">',
-    `<span>${escapeHTML(firstFact)}</span>`,
-    isBridge ? '<span>Obfs4 transport</span>' : renderPlatform(platform, os),
+    isBridge ? bridgeChip(firstFact) : `<span>${escapeHTML(firstFact)}</span>`,
+    isBridge ? bridgeChip('obfs4') : renderPlatform(platform, os),
     '</div>',
     `<button class="relay-details-trigger" type="button" popovertarget="${detailsId}" aria-label="Show technical details for ${escapeHTML(title)}">Technical details</button>`,
     `<div class="relay-details-popover" id="${detailsId}" popover="auto" role="dialog" aria-labelledby="${detailsTitleId}">`,
@@ -322,6 +333,7 @@ fs.mkdirSync(outputDir, { recursive: true });
 publicEntries.forEach(copyEntry);
 copyNoJsTemplate();
 const relays = readRelayData();
+if (new Set(relays.map(relayFragment)).size !== relays.length) throw new Error('Duplicate card link in relay inventory');
 generateExplorer(relays);
 generateMainCounts(relays);
 generateNoJsPage(relays);

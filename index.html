@@ -173,9 +173,9 @@
                 </span> relay is where traffic leaves Tor towards its final destination. </p>
             <div class="filter-bar">
                 <div class="relay-view-switch" role="group" aria-label="Relay display">
-                    <button type="button" id="relayCardsView" class="filter-chip active" aria-pressed="true"><span class="chip-icon"><i data-lucide="layout-grid"></i></span>Cards</button>
-                    <button type="button" id="relayTableView" class="filter-chip" aria-pressed="false"><span class="chip-icon"><i data-lucide="table-2"></i></span>Table</button>
-                    <span>Same relays. A closer comparison.</span>
+                    <button type="button" id="relayCardsView" aria-controls="relayRegionContainer" class="filter-chip active" aria-pressed="true"><span class="chip-icon"><i data-lucide="layout-grid"></i></span>Cards</button>
+                    <button type="button" id="relayTableView" aria-controls="relayTableRegion" class="filter-chip" aria-pressed="false"><span class="chip-icon"><i data-lucide="table-2"></i></span>Table</button>
+                    <span>Scroll through the cards or compare relays side by side.</span>
                 </div>
                 <div class="search-wrapper" id="searchWrapper">
                     <span class="search-icon"><i data-lucide="search"></i></span>
@@ -197,8 +197,8 @@
                 </div>
                 <div class="search-feedback" id="searchFeedback" aria-live="polite"></div>
             </div>
-            <div id="relayRegionContainer"></div>
-            <p id="relayTableHint" class="table-scroll-hint" hidden>Scroll sideways for all columns. Relay names stay pinned.</p>
+            <div id="relayRegionContainer" class="inventory-frame" role="region" aria-label="Public relay cards" tabindex="0"></div>
+            <p id="relayTableHint" class="table-scroll-hint" hidden>Scroll sideways for all columns.</p>
             <div id="relayTableRegion" class="relay-table-wrap" role="region" aria-label="Public relay comparison" aria-describedby="relayTableHint" tabindex="0" hidden>
                 <table class="relay-comparison-table"><caption>Public relay inventory and live status</caption><thead><tr><th scope="col"><button type="button" data-table-sort="name">Relay</button></th><th scope="col"><button type="button" data-table-sort="country">Location</button></th><th scope="col"><button type="button" data-table-sort="platform">Tor platform</button></th><th scope="col"><button type="button" data-table-sort="asn">ASN</button></th><th scope="col"><button type="button" data-table-sort="status">Status</button></th><th scope="col"><button type="button" data-table-sort="fingerprint">Fingerprint</button></th><th scope="col">Details</th></tr></thead><tbody id="relayTableBody"></tbody></table>
                 <p id="relayTableEmpty" hidden>No relays match these filters.</p>
@@ -211,7 +211,28 @@
             </h2>
             <p>Bridges are unlisted entry points that do not appear in the public Tor directory. They use <span data-tooltip="Pluggable transport that obfuscates Tor traffic to look like random data"><span class="tooltip-underline">transport obfuscation</span></span> to make traffic blend in and evade censorship. </p>
             <div class="bridge-summary" id="bridgeDistributionSummary"></div>
-            <div class="relay-grid" id="bridgeGrid"></div>
+            <div class="relay-view-switch" role="group" aria-label="Bridge display">
+                <button type="button" id="bridgeCardsView" class="filter-chip active" aria-pressed="true" aria-controls="bridgeGrid"><span class="chip-icon"><i data-lucide="layout-grid"></i></span>Cards</button>
+                <button type="button" id="bridgeTableView" class="filter-chip" aria-pressed="false" aria-controls="bridgeTableRegion"><span class="chip-icon"><i data-lucide="table-2"></i></span>Table</button>
+                <span>Only hashed fingerprints are shown.</span>
+            </div>
+            <div class="relay-grid inventory-frame" id="bridgeGrid" role="region" aria-label="Bridge cards" tabindex="0"></div>
+            <p id="bridgeTableHint" class="table-scroll-hint" hidden>Scroll sideways for all columns.</p>
+            <div id="bridgeTableRegion" class="relay-table-wrap" role="region" aria-label="Bridge comparison" aria-describedby="bridgeTableHint" tabindex="0" hidden>
+                <table class="relay-comparison-table bridge-table">
+                    <caption>Bridge distribution and live status</caption>
+                    <thead><tr>
+                        <th scope="col"><button type="button" data-bridge-sort="name">Bridge</button></th>
+                        <th scope="col"><button type="button" data-bridge-sort="distribution">Distribution</button></th>
+                        <th scope="col">Transport</th>
+                        <th scope="col"><button type="button" data-bridge-sort="status">Status</button></th>
+                        <th scope="col"><button type="button" data-bridge-sort="fingerprint">Hashed fingerprint</button></th>
+                        <th scope="col">Details</th>
+                    </tr></thead>
+                    <tbody id="bridgeTableBody"></tbody>
+                </table>
+                <p id="bridgeTableEmpty" hidden>No bridges available.</p>
+            </div>
         </section>
         <section class="card" id="network-flow">
             <h2>
