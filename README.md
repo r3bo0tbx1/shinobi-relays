@@ -13,8 +13,10 @@ The site presents operator-owned bridge fingerprints, public relay identities, n
 
 <p align="center">
   <a href="https://relays.brokenbotnet.com/">
-    <img src="./src/shinobi-relays-dashboard.png" alt="Shinobi Relays live dashboard" width="900">
+    <img src="./src/shinobi-relays-dashboard.png" alt="Shinobi Relays dashboard with 17 public relays and eight bridges" width="900">
   </a>
+  <br>
+  <small>Dashboard preview, 18 December 2026. Status, bandwidth and time are examples.</small>
 </p>
 
 ## Live dashboard
@@ -42,8 +44,10 @@ Guard and middle roles are resolved dynamically from the current Onionoo flags, 
 - Compact project links and mobile section navigation
 - Public relay map with region views, responsive location clusters, and a static PNG fallback
 - Map zoom, drag and keyboard panning, persistent selection, and an expanded atlas dialog
-- Cards and comparison-table views sharing the same search, role filters, and sorting
-- Sortable table headings, pinned relay names and headers, and a locally remembered view preference
+- Independent Cards and Table views for public relays and bridges, each remembered locally
+- Copy a link to any card from either view. Links use eight characters of the public fingerprint or hashed bridge fingerprint, e.g. [ShinobiKaede](https://relays.brokenbotnet.com/#B05A4E4A)
+- Scrollable card lists and sortable tables with pinned names and headers
+- Public search and role filters across both views. Bridge comparisons show distribution, transport, status and hashed fingerprints
 - Live running and upcoming counts, with Onionoo publication time
 - Published public relay and bridge family IDs with copy controls on the live dashboard
 - Grouped fingerprints with raw-value copying and visible copy confirmation

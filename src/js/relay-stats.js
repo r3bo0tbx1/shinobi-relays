@@ -1,3 +1,34 @@
+const platformProjects = new Map([
+    ['Linux', 'https://www.kernel.org/'],
+    ['OpenBSD', 'https://www.openbsd.org/'],
+    ['FreeBSD', 'https://www.freebsd.org/'],
+    ['QNX', 'https://qnx.software/en'],
+    ['Redox', 'https://www.redox-os.org/'],
+    ['NuttX', 'https://nuttx.apache.org/'],
+    ['NetBSD', 'https://www.netbsd.org/'],
+    ['MidnightBSD', 'https://www.midnightbsd.org/'],
+    ['DragonFlyBSD', 'https://www.dragonflybsd.org/'],
+    ['SunOS', 'https://omnios.org/'],
+    ['ShinobiUtsusemi', 'https://brokenbotnet.com/2026/12/18/shinobi-platforms/'],
+    ['Sortix', 'https://sortix.org/'],
+    ['GNU', 'https://www.gnu.org/software/hurd/hurd.html'],
+    ['SerenityOS', 'https://serenityos.org/'],
+    ['Haiku', 'https://www.haiku-os.org/'],
+]);
+
+function relayFragment(relay) {
+    const fp = String(relay.fingerprint || '');
+    if (/^[a-f0-9]{40}$/i.test(fp)) return fp.slice(0, 8).toUpperCase();
+    return 'relay-' + relay.name.toLowerCase().replace(/[^a-z0-9_-]+/g, '-').replace(/^-|-$/g, '');
+}
+
+function relayFromHash(inventory, hash) {
+    const id = hash.slice(1).toLowerCase();
+    if (!/^[a-f0-9]{4,40}$/.test(id)) return undefined;
+    const matches = inventory.filter(r => r.fingerprint?.toLowerCase().startsWith(id));
+    return matches.length === 1 ? matches[0] : undefined;
+}
+
 function torPlatformName(relay) {
     return String(relay.torPlatform || relay.os || '').replace(/^[^\p{L}\p{N}]+/u, '').trim();
 }
@@ -22,5 +53,5 @@ function summarizeRelayInventory(relays) {
 }
 
 if (typeof module !== 'undefined' && module.exports) {
-    module.exports = { summarizeRelayInventory, torPlatformName };
+    module.exports = { summarizeRelayInventory, torPlatformName, platformProjects, relayFragment, relayFromHash };
 }
