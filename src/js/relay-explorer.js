@@ -94,7 +94,7 @@
             identity.scope = 'row';
             identity.append(node('strong', `Shinobi${relay.name}`), node('small', relay.host || ''));
             const platform = node('td');
-            platform.append(platformChip(relay.os));
+            platform.append(platformChip(relay));
             row.append(identity, node('td', relay.location || 'Unknown'), platform, node('td', relay.asn || 'Pending'));
             const status = stateFor(relay);
             const statusCell = node('td');
@@ -156,7 +156,7 @@
             button.type = 'button';
             button.addEventListener('click', () => openRelay(relay));
             const meta = node('span', undefined, 'atlas-selected-meta');
-            meta.append(platformChip(relay.os), ' · ', relay.asn || 'ASN pending');
+            meta.append(platformChip(relay), ' · ', relay.asn || 'ASN pending');
             block.append(node('strong', `Shinobi${relay.name} ${relay.emoji || ''}`), node('span', relay.location), meta, node('span', state.text, `explorer-status ${state.className}`), button);
             panel.append(block);
         }

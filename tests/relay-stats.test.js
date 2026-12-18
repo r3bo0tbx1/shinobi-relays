@@ -66,3 +66,16 @@ test('Midori keeps its identity and adds SerenityOS while DragonFlyBSD remains r
     const before = summarizeRelayInventory(previous);
     assert.deepEqual(summarizeRelayInventory(current), { ...before, platforms: before.platforms + 1 });
 });
+
+test('Tor platform names are counted once each with an OS fallback', () => {
+    const current = require('../src/data/relays.json');
+    const labels = current.filter(r => r.torPlatform);
+    assert.deepEqual(Object.fromEntries(labels.map(r => [r.name, r.torPlatform])), {
+        Kaede: 'ShinobiUtsusemi', Busouge: 'QNX', Houou: 'Redox', Hasu: 'NuttX', Washi: 'Sortix',
+    });
+    assert.ok(labels.every(r => r.kind === 'public' && r.os.endsWith(' Linux')));
+    assert.equal(summarizeRelayInventory(labels).platforms, 5);
+    const hosts = current.map(({ torPlatform, ...relay }) => relay);
+    const baseline = summarizeRelayInventory(hosts);
+    assert.deepEqual(summarizeRelayInventory(current), { ...baseline, platforms: baseline.platforms + 5 });
+});

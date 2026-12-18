@@ -1,7 +1,7 @@
 const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
-const { summarizeRelayInventory } = require('../src/js/relay-stats.js');
+const { summarizeRelayInventory, torPlatformName } = require('../src/js/relay-stats.js');
 const { locationCSS, renderAtlas, renderFamilies } = require('./explorer-build.js');
 
 const root = path.resolve(__dirname, '..');
@@ -99,15 +99,15 @@ function readRelayData() {
   return data;
 }
 
-function renderPlatform(name) {
+function renderPlatform(name, os) {
   const label = escapeHTML(name);
-  return `<span class="platform-chip" data-platform="${label}">${label}</span>`;
+  return `<span class="platform-chip" data-platform="${label}" title="Host OS: ${escapeHTML(os)}">${label}</span>`;
 }
 
-function renderDetails(rows) {
+function renderDetails(rows, os) {
   return rows.map(([label, value, code = false]) => {
     let renderedValue = escapeHTML(value || 'N/A');
-    if (label === 'Platform') renderedValue = renderPlatform(value);
+    if (label === 'Tor platform') renderedValue = renderPlatform(value, os);
     else if (code) renderedValue = `<code>${renderedValue}</code>`;
     const className = String(label).toLowerCase().replaceAll(/[^a-z0-9]+/g, '-');
     return `<div class="detail-row detail-${className}"><dt>${escapeHTML(label)}</dt><dd>${renderedValue}</dd></div>`;
@@ -123,7 +123,8 @@ function renderRelayCard(relay) {
   const relaySlug = String(relay.name || 'unknown').toLowerCase().replaceAll(/[^a-z0-9]+/g, '-');
   const detailsId = `relay-details-${relaySlug}`;
   const detailsTitleId = `${detailsId}-title`;
-  const platform = stripLeadingEmoji(relay.os) || 'Unknown platform';
+  const os = stripLeadingEmoji(relay.os);
+  const platform = torPlatformName(relay) || 'Unknown platform';
   const firstFact = isBridge
     ? stripLeadingEmoji(relay.distribution) || 'Unknown distribution'
     : relay.location || 'Unknown location';
@@ -140,7 +141,7 @@ function renderRelayCard(relay) {
         ['IPv4', relay.ipv4, true],
         ['IPv6', relay.ipv6, true],
         ['Location', relay.location],
-        ['Platform', platform],
+        ['Tor platform', platform],
         ['ASN', relay.asn, true],
       ];
   const metrics = relay.fingerprint
@@ -161,7 +162,7 @@ function renderRelayCard(relay) {
     `<p class="relay-description">${escapeHTML(relay.tooltip || 'Tor relay operated by the Shinobi fleet.')}</p>`,
     '<div class="quick-facts">',
     `<span>${escapeHTML(firstFact)}</span>`,
-    isBridge ? '<span>Obfs4 transport</span>' : renderPlatform(platform),
+    isBridge ? '<span>Obfs4 transport</span>' : renderPlatform(platform, os),
     '</div>',
     `<button class="relay-details-trigger" type="button" popovertarget="${detailsId}" aria-label="Show technical details for ${escapeHTML(title)}">Technical details</button>`,
     `<div class="relay-details-popover" id="${detailsId}" popover="auto" role="dialog" aria-labelledby="${detailsTitleId}">`,
@@ -169,7 +170,7 @@ function renderRelayCard(relay) {
     `<h5 id="${detailsTitleId}">${escapeHTML(title)}</h5>`,
     `<button class="relay-details-close" type="button" popovertarget="${detailsId}" popovertargetaction="hide" aria-label="Close technical details for ${escapeHTML(title)}"><span aria-hidden="true">×</span></button>`,
     '</div>',
-    `<dl>${renderDetails(rows)}</dl>`,
+    `<dl>${renderDetails(rows, os)}</dl>`,
     metrics,
     '</div>',
     '</article>',

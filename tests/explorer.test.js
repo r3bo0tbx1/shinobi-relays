@@ -13,7 +13,8 @@ test('every public relay platform has a distinct local icon in the shared styles
     const inventory = require('../src/data/relays.json');
     const cssDir = path.resolve(__dirname, '../src/css');
     const css = fs.readFileSync(path.join(cssDir, 'relay-explorer.css'), 'utf8');
-    const platforms = new Set(inventory.filter(r => r.kind === 'public').map(r => r.os.replace(/^[^\p{L}\p{N}]+/u, '').trim()));
+    const { torPlatformName } = require('../src/js/relay-stats.js');
+    const platforms = new Set(inventory.filter(r => r.kind === 'public').map(torPlatformName));
     const icons = new Set();
     for (const name of platforms) {
         const rule = css.split(`.platform-chip[data-platform="${name}"]`)[1]?.split('}')[0];

@@ -247,6 +247,11 @@
         mask: var(--platform-mark) center / contain no-repeat;
     }
 }
+.platform-chip[data-platform="ShinobiUtsusemi"] { --platform-ink: #f5c77c; --platform-mark: url("../icons/platforms/shinobi-utsusemi.svg"); }
+.platform-chip[data-platform="QNX"] { --platform-ink: #7ad7f0; --platform-mark: url("../icons/platforms/qnx.svg"); }
+.platform-chip[data-platform="Redox"] { --platform-ink: #ff9e8c; --platform-mark: url("../icons/platforms/redox.svg"); }
+.platform-chip[data-platform="NuttX"] { --platform-ink: #b9b4ff; --platform-mark: url("../icons/platforms/nuttx.svg"); }
+.platform-chip[data-platform="Sortix"] { --platform-ink: #ffbd73; --platform-mark: url("../icons/platforms/sortix.svg"); }
 .platform-chip[data-platform="Linux"] { --platform-ink: #7ee787; --platform-mark: url("../icons/platforms/linux.svg"); }
 .platform-chip[data-platform="FreeBSD"] { --platform-ink: #ff9b8c; --platform-mark: url("../icons/platforms/freebsd.svg"); }
 .platform-chip[data-platform="GNU"] { --platform-ink: #d4a574; --platform-mark: url("../icons/platforms/gnu.svg"); }

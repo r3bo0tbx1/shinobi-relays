@@ -170,6 +170,7 @@
     "location": "Kuala Lumpur, Malaysia 🇲🇾",
     "country": "Malaysia",
     "os": "🐧 Linux",
+    "torPlatform": "QNX",
     "asn": "AS45839",
     "coordinates": [
       3.14,
@@ -191,6 +192,7 @@
     "location": "Jakarta, Indonesia 🇮🇩",
     "country": "Indonesia",
     "os": "🐧 Linux",
+    "torPlatform": "Redox",
     "asn": "AS45731",
     "coordinates": [
       -6.21,
@@ -212,6 +214,7 @@
     "location": "Hanoi, Vietnam 🇻🇳",
     "country": "Vietnam",
     "os": "🐧 Linux",
+    "torPlatform": "NuttX",
     "asn": "AS151873",
     "coordinates": [
       21.03,
@@ -340,6 +343,7 @@
     "location": "Montréal, Canada 🇨🇦",
     "country": "Canada",
     "os": "🐧 Linux",
+    "torPlatform": "ShinobiUtsusemi",
     "asn": "AS26832",
     "coordinates": [
       45.5,
@@ -361,6 +365,7 @@
     "location": "Los Angeles, United States 🇺🇸",
     "country": "United States",
     "os": "🐧 Linux",
+    "torPlatform": "Sortix",
     "asn": "AS40676",
     "coordinates": [
       34.05,

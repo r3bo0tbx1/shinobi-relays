@@ -166,13 +166,14 @@
             return String(value).replace(/^[^\p{L}\p{N}]+/u, '').trim();
         }
 
-        function platformName(os = '') {
-            return stripLeadingEmoji(os) || 'Unknown';
-        }
-
-        function platformChip(os = '') {
-            const name = platformName(os);
-            return createEl('span', { className: 'platform-chip', dataset: { platform: name }, text: name });
+        function platformChip(relay) {
+            const name = torPlatformName(relay) || 'Unknown';
+            return createEl('span', {
+                className: 'platform-chip',
+                dataset: { platform: name },
+                title: 'Host OS: ' + stripLeadingEmoji(relay.os),
+                text: name
+            });
         }
 
         function asnChip(asn = '') {
@@ -325,7 +326,7 @@
                     className: 'ipv6'
                 }),
                 relayDetailTile({ iconName: 'map-pin', label: 'Location', value: relay.location, className: 'location' }),
-                relayDetailTile({ iconName: 'server-cog', label: 'Platform', value: platformChip(relay.os), className: 'platform' }),
+                relayDetailTile({ iconName: 'server-cog', label: 'Tor platform', value: platformChip(relay), className: 'platform' }),
                 relayDetailTile({ iconName: 'network', label: 'ASN', value: asnChip(relay.asn), className: 'asn' }),
                 relayDetailTile({ iconName: 'bar-chart-3', label: 'Metrics', value: relay.fingerprint ? 'View →' : 'Awaiting fingerprint', className: 'metrics', href: metricsUrl(relay) })
             );
@@ -358,7 +359,7 @@
 
         function regionSummary(regionRelays) {
             const countries = new Set(regionRelays.map(relay => relay.country).filter(Boolean)).size;
-            const platforms = new Set(regionRelays.map(relay => platformName(relay.os)).filter(Boolean)).size;
+            const platforms = new Set(regionRelays.map(torPlatformName).filter(Boolean)).size;
             const asns = new Set(regionRelays.map(relay => relay.asn).filter(Boolean)).size;
             return [
                 { iconName: 'map', label: `${countries} countr${countries === 1 ? 'y' : 'ies'}` },
@@ -379,7 +380,7 @@
                     country: relay.country || '',
                     location: relay.location || '',
                     asn: relay.asn || '',
-                    platform: platformName(relay.os),
+                    platform: torPlatformName(relay),
                     relayType: relay.type || '',
                     region: relay.region || '',
                     relayIndex
