@@ -99,10 +99,10 @@ function readRelayData() {
   return data;
 }
 
-function renderPlatform(name, os) {
+function renderPlatform(name) {
   const label = escapeHTML(name);
   const href = platformProjects.get(name);
-  const attrs = `class="platform-chip" data-platform="${label}" title="Host OS: ${escapeHTML(os)}"`;
+  const attrs = `class="platform-chip" data-platform="${label}" title="${label}"`;
   return href
     ? `<a ${attrs} href="${escapeHTML(href)}" target="_blank" rel="noopener noreferrer">${label}</a>`
     : `<span ${attrs}>${label}</span>`;
@@ -113,10 +113,10 @@ function bridgeChip(method) {
   return `<span class="bridge-chip" data-method="${label}">${label}</span>`;
 }
 
-function renderDetails(rows, os) {
+function renderDetails(rows) {
   return rows.map(([label, value, code = false]) => {
     let renderedValue = escapeHTML(value || 'N/A');
-    if (label === 'Tor platform') renderedValue = renderPlatform(value, os);
+    if (label === 'Tor platform') renderedValue = renderPlatform(value);
     else if (label === 'Distribution' || label === 'Transport') renderedValue = bridgeChip(value);
     else if (code) renderedValue = `<code>${renderedValue}</code>`;
     const className = String(label).toLowerCase().replaceAll(/[^a-z0-9]+/g, '-');
@@ -134,7 +134,6 @@ function renderRelayCard(relay) {
   const fragment = relayFragment(relay);
   const detailsId = `relay-details-${relaySlug}`;
   const detailsTitleId = `${detailsId}-title`;
-  const os = stripLeadingEmoji(relay.os);
   const platform = torPlatformName(relay) || 'Unknown platform';
   const firstFact = isBridge
     ? stripLeadingEmoji(relay.distribution) || 'Unknown distribution'
@@ -173,7 +172,7 @@ function renderRelayCard(relay) {
     `<p class="relay-description">${escapeHTML(relay.tooltip || 'Tor relay operated by the Shinobi fleet.')}</p>`,
     '<div class="quick-facts">',
     isBridge ? bridgeChip(firstFact) : `<span>${escapeHTML(firstFact)}</span>`,
-    isBridge ? bridgeChip('obfs4') : renderPlatform(platform, os),
+    isBridge ? bridgeChip('obfs4') : renderPlatform(platform),
     '</div>',
     `<button class="relay-details-trigger" type="button" popovertarget="${detailsId}" aria-label="Show technical details for ${escapeHTML(title)}">Technical details</button>`,
     `<div class="relay-details-popover" id="${detailsId}" popover="auto" role="dialog" aria-labelledby="${detailsTitleId}">`,
@@ -181,7 +180,7 @@ function renderRelayCard(relay) {
     `<h5 id="${detailsTitleId}">${escapeHTML(title)}</h5>`,
     `<button class="relay-details-close" type="button" popovertarget="${detailsId}" popovertargetaction="hide" aria-label="Close technical details for ${escapeHTML(title)}"><span aria-hidden="true">×</span></button>`,
     '</div>',
-    `<dl>${renderDetails(rows, os)}</dl>`,
+    `<dl>${renderDetails(rows)}</dl>`,
     metrics,
     '</div>',
     '</article>',

@@ -161,7 +161,7 @@ The website matches each returned record to a configured relay using its fingerp
 
 The `relays_published` value shows when the public relay data was generated. The `bridges_published` value shows when the bridge data was generated.
 
-The dashboard counts distinct Tor platform names from the public inventory. It uses `torPlatform` when set and otherwise falls back to `os`. Each icon’s tooltip shows the host OS. Live Onionoo status is independent of the configured inventory.
+The dashboard counts distinct Tor platform names from the public inventory. It uses `torPlatform` when set and otherwise falls back to `os`. Each platform links to its project or article. Live Onionoo status is independent of the configured inventory.
 
 The local icons use simplified marks based on [QNX](https://qnx.software/en), [Redox](https://www.redox-os.org/), [Apache NuttX](https://nuttx.apache.org/) and [Sortix](https://sortix.org/). The cicada represents ShinobiUtsusemi.
 

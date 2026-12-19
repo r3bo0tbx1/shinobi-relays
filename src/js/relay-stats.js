@@ -1,3 +1,17 @@
+function relayBlogLinks(hostname) {
+    const mirrors = [
+        'brokenbotqk7v7y3xpvr6ik7rofivu2dsr5rpkx6xons45reksaykuad.onion',
+        'brokenbotcukepazwp3zhgxhh5jdklnm4kyxqduqrk5gxmh3xcmt7oad.onion',
+    ];
+    const blog = mirrors.find(host => hostname === 'relays.' + host);
+    return {
+        article: blog ? 'http://' + blog + '/shinobi-utsusemi/' : 'https://brokenbot.net/shinobi-utsusemi/',
+        donate: blog ? 'http://' + blog + '/donate/' : 'https://brokenbot.net/donate/',
+    };
+}
+
+const blogLinks = relayBlogLinks(globalThis.location?.hostname);
+
 const platformProjects = new Map([
     ['Linux', 'https://www.kernel.org/'],
     ['OpenBSD', 'https://www.openbsd.org/'],
@@ -9,7 +23,7 @@ const platformProjects = new Map([
     ['MidnightBSD', 'https://www.midnightbsd.org/'],
     ['DragonFlyBSD', 'https://www.dragonflybsd.org/'],
     ['SunOS', 'https://omnios.org/'],
-    ['ShinobiUtsusemi', 'https://brokenbotnet.com/2026/12/18/shinobi-platforms/'],
+    ['ShinobiUtsusemi', blogLinks.article],
     ['Sortix', 'https://sortix.org/'],
     ['GNU', 'https://www.gnu.org/software/hurd/hurd.html'],
     ['SerenityOS', 'https://serenityos.org/'],
@@ -53,5 +67,5 @@ function summarizeRelayInventory(relays) {
 }
 
 if (typeof module !== 'undefined' && module.exports) {
-    module.exports = { summarizeRelayInventory, torPlatformName, platformProjects, relayFragment, relayFromHash };
+    module.exports = { relayBlogLinks, summarizeRelayInventory, torPlatformName, platformProjects, relayFragment, relayFromHash };
 }
