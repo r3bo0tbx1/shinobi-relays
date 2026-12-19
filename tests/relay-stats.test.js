@@ -1,6 +1,6 @@
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
-const { summarizeRelayInventory, relayFragment, relayFromHash, torPlatformName, platformProjects } = require('../src/js/relay-stats.js');
+const { relayBlogLinks, summarizeRelayInventory, relayFragment, relayFromHash, torPlatformName, platformProjects } = require('../src/js/relay-stats.js');
 
 const inventory = [
     { kind: 'bridge', type: 'bridge' },
@@ -89,7 +89,9 @@ test('public and bridge links resolve to one card and known platforms have proje
         assert.match(id, /^[A-F0-9]{8}$/);
         assert.equal(relayFromHash(relays, '#' + id.toLowerCase()), relay);
     }
-    assert.equal(relayFromHash(relays, '#B05A4E4A').name, 'Kaede');
+    const kaede = relayFromHash(relays, '#B05A4E4A');
+    assert.equal(kaede.name, 'Kaede');
+    assert.equal(platformProjects.get(torPlatformName(kaede)), 'https://brokenbot.net/shinobi-utsusemi/');
 });
 
 test('short links must be unique and must leave section anchors alone', () => {
@@ -99,4 +101,19 @@ test('short links must be unique and must leave section anchors alone', () => {
     assert.equal(relayFromHash([a, b], '#ABCD'), undefined);
     assert.equal(relayFromHash([a], '#abc'), undefined);
     assert.equal(relayFromHash([a], '#relays'), undefined);
+});
+
+test('Utsusemi and donation links follow only the published relay mirrors', () => {
+    const statement = require('node:fs').readFileSync(require.resolve('../onion-mirror.txt'), 'utf8');
+    const mirrors = [...statement.matchAll(/^(?:Primary|Fallback):\s+http:\/\/relays\.([a-z2-7]{56}\.onion)\s*$/gm)];
+    assert.equal(mirrors.length, 2);
+    const publicLinks = { article: 'https://brokenbot.net/shinobi-utsusemi/', donate: 'https://brokenbot.net/donate/' };
+    assert.deepEqual(relayBlogLinks('relays.brokenbotnet.com'), publicLinks);
+    for (const [, host] of mirrors) {
+        assert.deepEqual(relayBlogLinks('relays.' + host), {
+            article: 'http://' + host + '/shinobi-utsusemi/',
+            donate: 'http://' + host + '/donate/',
+        });
+        assert.deepEqual(relayBlogLinks('relays.' + host + '.example'), publicLinks);
+    }
 });

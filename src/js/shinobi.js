@@ -120,7 +120,8 @@
         function safeURL(value = '') {
             try {
                 const url = new URL(String(value), window.location.href);
-                if (url.protocol === 'https:' || url.protocol === 'mailto:' || url.origin === window.location.origin) {
+                if (url.protocol === 'https:' || url.protocol === 'mailto:' || url.origin === window.location.origin ||
+                    url.href === blogLinks.article) {
                     return url.href;
                 }
             } catch (err) {
@@ -172,7 +173,7 @@
             return createEl(href ? 'a' : 'span', {
                 className: 'platform-chip',
                 dataset: { platform: name },
-                title: 'Host OS: ' + stripLeadingEmoji(relay.os),
+                title: name,
                 ...(href ? { href, target: '_blank', rel: 'noopener noreferrer' } : {}),
                 text: name
             });
@@ -992,6 +993,9 @@
             });
         });
         document.addEventListener('DOMContentLoaded', async () => {
+            const donate = document.querySelector('a.donation-cta__button');
+            if (donate) donate.href = blogLinks.donate;
+
             try {
                 relays = await loadRelayData();
                 renderRelayCards();
