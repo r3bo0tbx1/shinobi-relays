@@ -1,5 +1,7 @@
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const { point, camera, landDots } = require('../src/js/relay-globe.js');
 const inventory = require('../src/data/relays.json');
 const { relayMapRegions, relayMapLocations, relayMapRegion, relayMapPosition, fitRelayMap } = require('../src/js/relay-map.js');
 
@@ -51,4 +53,28 @@ test('camera fits contain all selected cities and remain inside the map', () => 
     assertFits([publicRelay([35.68, 139.69]), publicRelay([34.69, 135.5])]);
     assert.deepEqual(relayMapPosition(publicRelay([85, -180])), { x: 0, y: 0 });
     assert.deepEqual(relayMapPosition(publicRelay([-60, 180])), { x: 1200, y: 484 });
+});
+
+test('the globe centres each public city and hides its antipode', () => {
+    for (const { coordinates: [lat, lon] } of relayMapLocations(inventory)) {
+        const project = camera(lat, lon);
+        const [x, y, z] = project(point(lat, lon));
+        assert.ok(Math.hypot(x, y) < 1e-9 && z > 0.99999);
+        assert.ok(project(point(-lat, lon + 180))[2] < 0);
+        assert.ok(project(point(lat, lon + 1))[0] > 0);
+        assert.ok(project(point(lat + 1, lon))[1] < 0);
+    }
+});
+
+test('the bundled coastline projects land and open water in the correct hemispheres', () => {
+    const svg = fs.readFileSync(require.resolve('../src/maps/world-land.svg'), 'utf8');
+    const dots = landDots(svg.match(/\sd="(M[^"]+)"/)[1]);
+    function nearLand(lat, lon) {
+        const project = camera(lat, lon);
+        return dots.some(dot => project(dot)[2] > Math.cos(2 * Math.PI / 180));
+    }
+    assert.ok(nearLand(42, 105));
+    assert.ok(nearLand(-24, 132));
+    assert.ok(nearLand(40, -101));
+    assert.ok(!nearLand(0, -140));
 });

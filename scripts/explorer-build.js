@@ -37,7 +37,7 @@ function renderAtlas(relays, interactive) {
       <div class="atlas-legend">${interactive ? '<span><span class="legend-dot running"></span>Running</span><span><span class="legend-dot offline"></span>Offline</span>' : '<span><span class="legend-dot"></span>Configured</span>'}<span><span class="legend-dot planned"></span>Coming soon</span></div>
     </div>
     ${interactive ? '<aside class="atlas-selection" id="relayAtlasSelection" aria-live="polite"><span class="explorer-eyebrow">PUBLIC RELAY FOOTPRINT</span><h3>Explore the locations</h3><p>The map summary will load with the relay inventory.</p></aside>' : ''}
-  </div>${interactive ? '<dialog id="atlasDialog" class="atlas-dialog" aria-labelledby="atlasDialogTitle"><div class="atlas-dialog-heading"><h2 id="atlasDialogTitle">Shinobi relay atlas</h2><button type="button" id="atlasDialogClose" autofocus>Close map ×</button></div></dialog>' : ''}`;
+  </div>${interactive ? '<dialog id="atlasDialog" class="atlas-dialog" aria-labelledby="atlasDialogTitle"><div class="atlas-dialog-heading"><h2 id="atlasDialogTitle">Shinobi relay atlas</h2><button type="button" id="atlasDialogClose" aria-label="Close map" autofocus>×</button></div></dialog>' : ''}`;
 }
 
 function renderFamilies(root, interactive = true) {

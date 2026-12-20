@@ -3799,78 +3799,6 @@
             padding: 0 22px 18px 22px;
         }
 
-        .scroll-nav {
-            position: fixed;
-            right: 32px;
-            top: 50%;
-            transform: translateY(-50%);
-            z-index: 100;
-            display: flex;
-            flex-direction: column;
-            gap: 12px;
-            background: rgba(13, 17, 23, 0.8);
-            border: 1px solid var(--card-border);
-            border-radius: 999px;
-            padding: 16px 10px;
-            backdrop-filter: blur(10px);
-            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
-        }
-
-        .scroll-nav-item {
-            appearance: none;
-            padding: 0;
-            border: 0;
-            width: 10px;
-            height: 10px;
-            border-radius: 50%;
-            background: rgba(255, 255, 255, 0.2);
-            cursor: pointer;
-            transition: var(--transition);
-            position: relative;
-        }
-
-        .scroll-nav-item::after {
-            content: attr(data-label);
-            position: absolute;
-            right: 24px;
-            top: 50%;
-            transform: translateY(-50%);
-            background: rgba(13, 17, 23, 0.95);
-            color: var(--text-main);
-            padding: 6px 12px;
-            border-radius: 8px;
-            font-size: 0.8rem;
-            white-space: nowrap;
-            opacity: 0;
-            pointer-events: none;
-            transition: opacity 0.2s ease;
-            border: 1px solid var(--card-border);
-            font-weight: 600;
-        }
-
-        .scroll-nav-item:hover::after,
-        .scroll-nav-item:focus-visible::after {
-            opacity: 1;
-        }
-
-        .scroll-nav-item:hover,
-        .scroll-nav-item:focus-visible {
-            background: var(--link);
-            transform: scale(1.3);
-        }
-
-        .scroll-nav-item.active {
-            background: var(--tor-purple);
-            box-shadow: 0 0 12px var(--tor-purple);
-        }
-
-        .scroll-nav-item[data-section="donate"]:hover,
-        .scroll-nav-item[data-section="donate"]:focus-visible,
-        .scroll-nav-item[data-section="donate"].active {
-            background: #f7931a;
-            box-shadow: 0 0 12px rgba(247, 147, 26, 0.9);
-        }
-
         [data-tooltip] {
             -webkit-tap-highlight-color: transparent;
             position: relative;
@@ -4112,7 +4040,6 @@
             .card,
             header,
             .status-pill,
-            .scroll-nav,
             .scroll-to-top {
                 backdrop-filter: none !important;
                 -webkit-backdrop-filter: none !important;
@@ -4291,10 +4218,6 @@
 
             .stat-value {
                 font-size: 1.6rem;
-            }
-
-            .scroll-nav {
-                display: none;
             }
 
             .region-header {
