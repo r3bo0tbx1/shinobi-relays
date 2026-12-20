@@ -1,5 +1,7 @@
 -----BEGIN PGP SIGNED MESSAGE-----
-Hash: SHA256
+Hash: SHA512
+
+Issued: 21 December 2026 04:49:18 JST (UTC+09:00)
 
 I hereby state that I operate and endorse the following Tor onion service addresses for the Shinobi Relays site:
 
@@ -17,7 +19,7 @@ Long key ID: 0xB3BD6196E1CFBFB4
 The public key can be obtained from:
 
 Clearnet:
-https://realys.brokenbotnet.com/0xB3BD6196E1CFBFB4.asc
+https://relays.brokenbotnet.com/0xB3BD6196E1CFBFB4.asc
 https://gitlab.torproject.org/r3bo0tbx1.gpg
 https://github.com/r3bo0tbx1.gpg
 
@@ -31,18 +33,18 @@ Messages claiming to be from me that are not signed by this key should be treate
 rE-Bo0t.bx1 (r3bo0tbx1)
 -----BEGIN PGP SIGNATURE-----
 
-iQJPBAEBCAA5FiEEM3J/U3fSlsMgr3BKs71hluHPv7QFAmpo/9wbFIAAAAAABAAO
-bWFudTIsMi41KzEuMTIsMiwxAAoJELO9YZbhz7+0TXsP/13zYSLctmVMlxjtTiFe
-HoSkAksRxliPXfyrwHHh+jaaPHsvznRdztD3xNRYwNl8ELujOQ+EMy7OP2ObE7il
-t+KKCmOEIpv4ooSZX7P/PeUPcuxloMRvf8If5UtdmvpqFeAZ/X2qoEGBgedmFg1W
-SzQ7mLYm7s5qexCpY/awdsiOdZ14MmrHsZ2H6x/VuaniruU0gkcoidxxPHljHZns
-VbFeDiJsyX6S0nah0UQ80kXMtk0WNkPBlBPNNkSoBAKhVO1WTmtAfdHOJ1g6ZYx+
-lmItojvm4xNxSX2NE5cH3VvF1YLIW7cO/ROdnJVi4AcHVIprHhFYRTWkjJhr4JAr
-074bOrtEzVi/jKnHhLkSmfDcUmupeTOzHRSV5nX6lBJc9Pni9Xbz0fugIMc7GZnw
-r0/Z1/WkwJF17Vl6sAqJRsyltEcGX60MOe4QzBNGncyhSxEKFC3uP35CIN65a7cC
-CuDAWAMHrRvCTr/MUiZPEz58cmcN244Xhktrz4sDDuqivgY+Xc/vubjZAXaTh7zN
-F7ctpzvBLSlYJQ7j9WQFp+jiONLPV+62eqGzhZsMMt9YNMIcpdRNK/v684Chv4xP
-QpvYpF9CX8FKedMD70gMi/oQgV/I1ljbghKyby7EcYNiJyhH8uY5TeO3ZdTP7JCg
-08HqHRH3C4U2CMU0TkGbjY4B
-=EuAp
+iQJPBAEBCgA5FiEEM3J/U3fSlsMgr3BKs71hluHPv7QFAmsoMT8bFIAAAAAABAAO
+bWFudTIsMi41KzEuMTIsMiwxAAoJELO9YZbhz7+02A0P/1IbBFbDFfvYqHM16NkF
+aduaDtZDLle8xOm6tU4wIvOnshFUXcMO/lxtDGwM5bJB7cC9+mHB2PTj+8LN0iyO
+e24E1DGngb9s0DlYXJhLijoRgvVsgYfvmz9zyL6nShrdAQEP1R07sXKM06fzBb7c
+TytRdh+BTwDZpc1tfpMVcOf5VDRg3tU+NgncVi1Ijk8LvI26J1i+TxkPfND27Ve5
+z5PsvJaKp1dJXHKjZTjjJDH1GVvFed3Ib4hAnyFOoouIOKUbNq5Jv+nwyEKpLhAd
+hxxOuqnaPMB/lFfM67ofXNYpnd59yoaTmM/EEldl8J58MrLn/l2plH8Yzo9r5slT
+Qn8hohGLGg/zWj/a2SKgtCjM7et4/5miW1SJGMc/B0+w7tattANL1uOWhVsACx9K
+gGdNkEZt9rBMHRbkFDQLGIue3NYaRMPRh4GfQOuIz6jckQJUu9gMurWvnk6O5tii
+ZFx2vK2Em6it6aUYcT/J+XnnvWaPFpTy825bi8yk7znTvkoHJveGdFAtO7yBIu7p
+qe+lXqVuJuYjU4CC7Bkn/LhIti5SZrB/vphBmBy5VFInuRFshqycpMc2bgRaZB/I
+GcJjuh4ED5IqGIxPCuvX1giDtZGU+OPDIZFIUOakU9gAwqXwzdTkCXLhbLLSuSIm
+nQVGMscfDzJWvoMoJb4S2Swt
+=hiAD
 -----END PGP SIGNATURE-----
