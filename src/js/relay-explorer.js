@@ -54,13 +54,52 @@
         }
     }
 
+    const switcher = document.querySelector('.fleet-switch');
+    function showInventory(id, animate = false) {
+        if (!switcher || !['relays', 'bridges'].includes(id)) return;
+        const target = document.getElementById(id);
+        const changed = target.hidden;
+        for (const button of switcher.querySelectorAll('button')) {
+            const panel = document.getElementById(button.getAttribute('aria-controls'));
+            panel.hidden = panel !== target;
+            button.setAttribute('aria-pressed', String(panel === target));
+        }
+        if (changed) document.dispatchEvent(new Event('shinobi:panel'));
+        if (changed && animate && target.animate && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+            target.animate([
+                { transform: 'perspective(1200px) rotateY(' + (id === 'bridges' ? 68 : -68) + 'deg)', opacity: 0.15 },
+                { transform: 'perspective(1200px) rotateY(0deg)', opacity: 1 }
+            ], { duration: 330, easing: 'ease-out' });
+        }
+    }
+
+    if (switcher) {
+        switcher.hidden = false;
+        showInventory(location.hash === '#bridges' ? 'bridges' : 'relays');
+        switcher.querySelectorAll('button').forEach(button => button.addEventListener('click', () => {
+            const id = button.getAttribute('aria-controls');
+            showInventory(id, true);
+            history.replaceState(null, '', '#' + id);
+        }));
+        document.addEventListener('click', event => {
+            const link = event.target.closest('a[href="#bridges"], a[href="#relays"]');
+            if (link && !event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey) showInventory(link.hash.slice(1));
+        }, true);
+    }
+
     function openLinkedCard() {
+        if (location.hash === '#bridges' || location.hash === '#relays') {
+            showInventory(location.hash.slice(1));
+            switcher?.scrollIntoView({block: 'start'});
+            return;
+        }
         const relay = relayFromHash(inventory, location.hash) ||
             inventory.find(item => '#relay-' + slug(item.name) === location.hash.toLowerCase());
         if (relay) openRelay(relay, true);
     }
 
     function openRelay(relay, linked = false) {
+        showInventory(relay.kind === 'bridge' ? 'bridges' : 'relays');
         if (relay.kind === 'bridge') {
             switchView('bridge', 'cards');
         } else {
@@ -79,6 +118,7 @@
         }
         const card = cardFor(relay);
         if (!card) return;
+        if (!linked) history.replaceState(null, '', '#' + relayFragment(relay));
         const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
         const frame = card.closest('.inventory-frame');
         const tall = frame && card.offsetHeight > frame.clientHeight - 36;
@@ -435,7 +475,7 @@
     });
     document.querySelectorAll('[data-map-view]').forEach(button => button.addEventListener('click', () => selectMapRegion(button.dataset.mapView)));
     window.addEventListener('hashchange', openLinkedCard);
-    document.addEventListener('shinobi:inventory', event => {
+    document.addEventListener('shinobi:inventory', async event => {
         inventory = event.detail;
         renderTable(); renderBridges(); renderMap(); renderFleet(); renderSelection(selected);
         try {
@@ -444,7 +484,17 @@
                 if (stored === 'cards' || stored === 'table') switchView(group, stored);
             }
         } catch (_) {}
-        requestAnimationFrame(openLinkedCard);
+        const initialHash = location.hash;
+        if (typeof relayGlobe !== 'undefined') {
+            atlas.classList.add('has-globe');
+            const ready = await relayGlobe.mount(inventory, openRelay, stateFor).catch(() => false);
+            if (!ready) {
+                atlas.classList.remove('has-globe');
+                atlas.querySelector('.atlas-globe').hidden = true;
+                scheduleMap();
+            }
+        }
+        if (initialHash && location.hash === initialHash) requestAnimationFrame(openLinkedCard);
     });
     document.addEventListener('shinobi:status', event => {
         live = event.detail;
@@ -498,6 +548,13 @@
     const atlas = document.getElementById('relay-atlas');
     const layout = atlas?.querySelector('.atlas-layout');
     const expand = document.getElementById('atlasExpand');
+    const fullMap = document.getElementById('earthMap');
+    fullMap?.addEventListener('click', () => {
+        const city = document.getElementById('earthLocation').value;
+        resetMap();
+        if (city) renderSelection([city]);
+        expand.click();
+    });
     expand?.addEventListener('click', () => {
         if (!dialog || !layout) return;
         dialog.append(layout);
@@ -511,7 +568,7 @@
         atlas.insertBefore(layout, dialog);
         expand.setAttribute('aria-expanded', 'false');
         document.documentElement.classList.remove('atlas-modal-open');
-        if (restoreMapFocus) expand.focus({ preventScroll: true });
+        if (restoreMapFocus) (atlas.classList.contains('has-globe') ? fullMap : expand).focus({ preventScroll: true });
         restoreMapFocus = true;
         scheduleMap();
     });

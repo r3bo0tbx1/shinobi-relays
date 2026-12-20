@@ -536,39 +536,48 @@
             if (middleLabel) middleLabel.textContent = `Middle Layer · ${middles}`;
             if (exitLabel) exitLabel.textContent = `Exit · ${exits}`;
         }
-        function scrollToSection(id) {
-            const element = id === 'header' ? document.querySelector('header') : document.getElementById(id);
-            if (element) {
-                element.scrollIntoView({
-                    behavior: prefersReducedMotion() ? 'auto' : 'smooth',
-                    block: 'start'
-                });
+        const sectionNav = document.getElementById('scrollNav');
+        const sectionsButton = sectionNav.querySelector('button');
+        const sectionLinks = Array.from(sectionNav.querySelectorAll('a'));
+        const closeSections = () => sectionsButton.setAttribute('aria-expanded', 'false');
+        sectionsButton.addEventListener('click', () => {
+            const open = sectionsButton.getAttribute('aria-expanded') !== 'true';
+            sectionsButton.setAttribute('aria-expanded', String(open));
+        });
+        document.addEventListener('click', event => {
+            if (!sectionsButton.contains(event.target)) closeSections();
+        });
+        sectionNav.addEventListener('focusout', event => {
+            if (!sectionNav.contains(event.relatedTarget)) closeSections();
+        });
+        sectionNav.addEventListener('keydown', event => {
+            if (event.key === 'Escape' && sectionsButton.getAttribute('aria-expanded') === 'true') {
+                closeSections();
+                sectionsButton.focus({ preventScroll: true });
             }
-        }
+        });
 
         function updateActiveNav() {
-            const scrollPosition = window.scrollY + 140;
-            const isAtBottom = (window.innerHeight + window.scrollY) >= (document.documentElement.scrollHeight - 100);
-            document.querySelectorAll('.scroll-nav, .mobile-section-nav').forEach(nav => {
-                const items = Array.from(nav.querySelectorAll('[data-section]'));
-                let active = items[0];
-                let latestTop = -Infinity;
-                items.forEach(item => {
-                    const section = document.getElementById(item.dataset.section);
-                    if (!section) return;
-                    const top = section.getBoundingClientRect().top + window.scrollY;
-                    if (top <= scrollPosition && top >= latestTop) {
-                        active = item;
-                        latestTop = top;
-                    }
-                });
-                if (isAtBottom) active = items.at(-1);
-                items.forEach(item => {
-                    item.classList.toggle('active', item === active);
-                    if (item === active) item.setAttribute('aria-current', 'location');
-                    else item.removeAttribute('aria-current');
-                });
-            });
+            const atBottom = innerHeight + scrollY >= document.documentElement.scrollHeight - 2;
+            let current = sectionLinks[0];
+            let latest = -Infinity;
+            for (const link of sectionLinks) {
+                const section = document.getElementById(link.hash.slice(1));
+                if (!section || section.hidden) continue;
+                const top = section.getBoundingClientRect().top;
+                const selected = location.hash === link.hash;
+                if (atBottom && selected && top >= 20 && top < innerHeight) {
+                    current = link;
+                    break;
+                }
+                if ((top <= 116 || atBottom) && (top > latest || (top === latest && selected))) {
+                    current = link;
+                    latest = top;
+                }
+            }
+            if (current.hasAttribute('aria-current')) return;
+            sectionNav.querySelector('[aria-current]')?.removeAttribute('aria-current');
+            current.setAttribute('aria-current', 'location');
         }
 
         function setFaqExpanded(item, expanded) {
@@ -663,7 +672,7 @@
             const card = document.querySelector(`[data-fp="${safeSelectorValue(fp)}"]`);
             if (!card) return;
             const container = card.querySelector('[data-flags]');
-            if (!container) return;
+            if (!container || typeof relay.running !== 'boolean') return;
             updatedSet.add(fp);
             card.classList.remove('lookup-pending', 'offline', 'running', 'is-muted');
             const flags = Array.isArray(relay.flags) ? relay.flags.map(flag => String(flag)) : [];
@@ -946,6 +955,10 @@
                     setFlagStatus(node, 'Flag lookup unavailable');
                 });
                 updateRegionHealth('unavailable');
+                if (healthEl) {
+                    healthEl.textContent = 'Unavailable';
+                    healthEl.removeAttribute('title');
+                }
                 const bwEl = document.getElementById('totalBandwidth');
                 if (bwEl) bwEl.textContent = 'Unavailable';
                 const timeEl = document.getElementById('lastUpdated');
@@ -979,6 +992,8 @@
         }
         window.addEventListener('scroll', scheduleScrollUpdate, { passive: true });
         window.addEventListener('resize', scheduleScrollUpdate, { passive: true });
+        window.addEventListener('hashchange', updateActiveNav);
+        document.addEventListener('shinobi:panel', scheduleScrollUpdate);
         document.getElementById('scrollToTop').addEventListener('click', () => {
             const scrollBtn = document.getElementById('scrollToTop');
             if (!prefersReducedMotion()) {
@@ -1024,12 +1039,6 @@
 
             document.querySelectorAll('a[target="_blank"]').forEach(link => {
                 link.setAttribute('rel', 'noopener noreferrer');
-            });
-
-            document.querySelectorAll('.scroll-nav-item[data-section]').forEach(item => {
-                item.addEventListener('click', () => {
-                    scrollToSection(item.dataset.section || 'header');
-                });
             });
 
             document.querySelectorAll('.faq-question').forEach(button => {
@@ -1357,6 +1366,9 @@
             window.applyRelayFilters();
         });
         document.addEventListener('click', (e) => {
+            if (!e.target.closest('.glossary-group')) {
+                document.querySelectorAll('.glossary-group[open]').forEach(group => { group.open = false; });
+            }
             if (!e.target.closest('.faq-item')) {
                 document.querySelectorAll('.faq-item.active').forEach(item => setFaqExpanded(item, false));
             }

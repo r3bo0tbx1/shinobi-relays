@@ -41,10 +41,11 @@ Guard and middle roles are resolved dynamically from the current Onionoo flags, 
 - First-seen age and last-seen status handling
 - Automatic Guard, Middle, and Exit role classification
 - Regional health summaries
-- Compact project links and mobile section navigation
-- Public relay map with region views, responsive location clusters, and a static PNG fallback
+- Floating section icons with hover and keyboard labels, plus a compact menu on smaller screens
+- Rotating globe of public relay cities with drag controls, arrow-key navigation and a searchable city picker
+- Full map with region views, responsive location clusters, and a static PNG fallback
 - Map zoom, drag and keyboard panning, persistent selection, and an expanded atlas dialog
-- Independent Cards and Table views for public relays and bridges, each remembered locally
+- Flip between Primary and Bridge Relays with independent Cards and Table preferences saved locally
 - Copy a link to any card from either view. Links use eight characters of the public fingerprint or hashed bridge fingerprint, e.g. [ShinobiKaede](https://relays.brokenbotnet.com/#B05A4E4A)
 - Scrollable card lists and sortable tables with pinned names and headers
 - Public search and role filters across both views. Bridge comparisons show distribution, transport, status and hashed fingerprints
@@ -325,7 +326,7 @@ Both the standard dashboard and generated no-JavaScript page use `src/data/relay
 }
 ```
 
-`coordinates` is optional and uses `[latitude, longitude]` for the approximate public relay city. Relays without coordinates remain in the directory and totals. Bridge locations are never mapped. The map artwork is bundled with the site and uses public-domain Natural Earth data; it makes no external tile or geolocation requests.
+`coordinates` is optional and uses `[latitude, longitude]` for the approximate public relay city. Relays without coordinates remain in the directory and totals. Bridge locations are never mapped. The globe and flat map use bundled public-domain Natural Earth artwork. Neither needs a tile server or geolocation service. Rotation pauses offscreen and starts paused with reduced motion. Green and red pins show online and offline relays. Grey means no status is available, and gold marks planned relays. Search by city, country or relay name to reach overlapping pins or locations on the far side, then choose **View card**. The no-JavaScript dashboard keeps the flat map and both inventories visible.
 
 ### Bridge example
 

@@ -40,6 +40,7 @@
     <script data-cfasync="false" src="src/js/relay-stats.js?v=__RELAY_STATS_JS_VERSION__" defer></script>
     <script data-cfasync="false" src="src/js/shinobi.js?v=__SHINOBI_JS_VERSION__" defer></script>
     <script data-cfasync="false" src="src/js/relay-map.js?v=__RELAY_MAP_JS_VERSION__" defer></script>
+    <script data-cfasync="false" src="src/js/relay-globe.js?v=__RELAY_GLOBE_JS_VERSION__" defer></script>
     <script data-cfasync="false" src="src/js/relay-explorer.js?v=__RELAY_EXPLORER_JS_VERSION__" defer></script>
 
     <link rel="stylesheet" href="src/css/shinobi.css?v=__SHINOBI_CSS_VERSION__">
@@ -53,18 +54,6 @@
     <div class="bg-orb orb-2"></div>
     <div class="bg-mesh"></div>
     <div class="bg-noise"></div>
-    <nav class="scroll-nav" id="scrollNav" aria-label="Page sections">
-        <button type="button" class="scroll-nav-item" data-label="Overview" data-section="overview" aria-label="Go to overview"></button>
-        <button type="button" class="scroll-nav-item" data-label="Relay Map" data-section="relay-atlas" aria-label="Go to relay map"></button>
-        <button type="button" class="scroll-nav-item" data-label="Relays" data-section="relays" aria-label="Go to relays"></button>
-        <button type="button" class="scroll-nav-item" data-label="Bridges" data-section="bridges" aria-label="Go to bridges"></button>
-        <button type="button" class="scroll-nav-item" data-label="Network Flow" data-section="network-flow" aria-label="Go to network flow"></button>
-        <button type="button" class="scroll-nav-item" data-label="Contact" data-section="contact" aria-label="Go to contact"></button>
-        <button type="button" class="scroll-nav-item" data-label="Glossary" data-section="glossary" aria-label="Go to glossary"></button>
-        <button type="button" class="scroll-nav-item" data-label="FAQ" data-section="faq" aria-label="Go to FAQ"></button>
-        <button type="button" class="scroll-nav-item" data-label="Donate" data-section="donate" aria-label="Go to donation options"></button>
-        <button type="button" class="scroll-nav-item" data-label="AIO Stack" data-section="aio-stack" aria-label="Go to AIO stack"></button>
-    </nav>
     <div class="container">
         <header id="header">
             <h1>rE-Bo0t.bx1 <span class="onion">🧅</span>
@@ -80,6 +69,7 @@
             <div class="hero-actions" aria-label="Project links">
                 <a class="hero-action hero-action-metrics" href="https://metrics.1aeo.com/relays.brokenbotnet.com/" target="_blank" rel="noopener noreferrer"><span class="button-icon" aria-hidden="true"><i data-lucide="chart-no-axes-combined"></i></span>Metrics</a>
                 <a class="hero-action hero-action-docker" href="#aio-stack"><span class="button-icon" aria-hidden="true"><i data-lucide="container"></i></span>Docker</a>
+                <a class="hero-action hero-action-source" href="https://github.com/r3bo0tbx1/shinobi-relays" target="_blank" rel="noopener noreferrer"><span class="button-icon" aria-hidden="true"><i data-lucide="code-xml"></i></span>Source</a>
                 <a class="hero-action hero-action-support" href="#donate"><span class="button-icon" aria-hidden="true"><i data-lucide="hand-heart"></i></span>Donate</a>
             </div>
             <div class="mode-switch-row">
@@ -113,64 +103,108 @@
                 </div>
             </div>
         </header>
-        <nav class="mobile-section-nav" aria-label="Quick section navigation">
-            <a href="#overview" data-section="overview">Overview</a>
-            <a href="#relay-atlas" data-section="relay-atlas">Map</a>
-            <a href="#relays" data-section="relays">Relays</a>
-            <a href="#contact" data-section="contact">Contact</a>
+        <nav class="section-nav" id="scrollNav" aria-label="Page sections">
+            <button type="button" aria-label="Page sections" aria-expanded="false" aria-controls="sectionLinks"><i data-lucide="list"></i></button>
+            <div id="sectionLinks">
+                <a href="#overview"><i data-lucide="layout-dashboard"></i><span>Overview</span></a>
+                <a href="#relay-atlas"><i data-lucide="globe"></i><span>Map</span></a>
+                <a href="#relays"><i data-lucide="server"></i><span>Relays</span></a>
+                <a href="#bridges"><i data-lucide="git-branch"></i><span>Bridges</span></a>
+                <a href="#network-flow"><i data-lucide="workflow"></i><span>Network Flow</span></a>
+                <a href="#contact"><i data-lucide="mail"></i><span>Contact</span></a>
+                <a href="#glossary"><i data-lucide="book-open"></i><span>Glossary</span></a>
+                <a href="#faq"><i data-lucide="circle-help"></i><span>FAQ</span></a>
+                <a href="#donate"><i data-lucide="hand-heart"></i><span>Donate</span></a>
+                <a href="#aio-stack"><i data-lucide="container"></i><span>AIO Stack</span></a>
+            </div>
         </nav>
-        <section class="card" id="overview">
-            <h2>
-                <span class="emoji-icon"><i data-lucide="chart-no-axes-combined"></i></span>
-                <span class="gradient-text">Relays Overview</span>
-            </h2>
-            <div class="fleet-status-strip" aria-label="Live status and upcoming relays">
-                <div class="fleet-summary fleet-summary-running"><div class="fleet-summary-heading"><span class="fleet-summary-icon" aria-hidden="true"><i data-lucide="activity"></i></span><span class="explorer-eyebrow">RUNNING NOW</span></div><strong id="fleetRunningCount">Checking</strong><span id="fleetRunningDetail">Awaiting Onionoo</span></div>
-                <div class="fleet-summary fleet-summary-upcoming"><div class="fleet-summary-heading"><span class="fleet-summary-icon" aria-hidden="true"><i data-lucide="hourglass"></i></span><span class="explorer-eyebrow">COMING SOON</span></div><strong>__UPCOMING_COUNT__</strong><span>Planned relays and bridges</span></div>
-            </div>
-            <div class="fleet-data-note" id="fleetDataFreshness">Live status is checked with Onionoo.</div>
-            <div class="stats-grid">
-                <div class="stat-box stat-box-types">
-                    <span class="stat-icon"><i data-lucide="route"></i></span>
-                    <div class="stat-value" id="relayTypeStat" data-count="__TYPE_COUNT__">0</div>
-                    <div class="stat-label">Relay Types</div>
+        <div class="dashboard-pair">
+            <section class="card" id="overview">
+                <span class="explorer-eyebrow">NETWORK STATUS</span>
+                <h2>
+                    <span class="emoji-icon"><i data-lucide="chart-no-axes-combined"></i></span>
+                    <span class="gradient-text">Relays Overview</span>
+                </h2>
+                <div class="fleet-status-strip" aria-label="Live status and upcoming relays">
+                    <div class="fleet-summary fleet-summary-running"><div class="fleet-summary-heading"><span class="fleet-summary-icon" aria-hidden="true"><i data-lucide="activity"></i></span><span class="explorer-eyebrow">RUNNING NOW</span></div><strong id="fleetRunningCount">Checking</strong><span id="fleetRunningDetail">Awaiting Onionoo</span></div>
+                    <div class="fleet-summary fleet-summary-upcoming"><div class="fleet-summary-heading"><span class="fleet-summary-icon" aria-hidden="true"><i data-lucide="hourglass"></i></span><span class="explorer-eyebrow">COMING SOON</span></div><strong>__UPCOMING_COUNT__</strong><span>Planned relays and bridges</span></div>
                 </div>
-                <div class="stat-box stat-box-platforms">
-                    <span class="stat-icon"><i data-lucide="server-cog"></i></span>
-                    <div class="stat-value" id="platformStat" data-count="__PLATFORM_COUNT__">0</div>
-                    <div class="stat-label">Platform names</div>
+                <div class="fleet-data-note" id="fleetDataFreshness">Live status is checked with Onionoo.</div>
+                <div class="stats-grid">
+                    <div class="stat-box stat-box-types">
+                        <span class="stat-icon"><i data-lucide="route"></i></span>
+                        <div class="stat-value" id="relayTypeStat" data-count="__TYPE_COUNT__">0</div>
+                        <div class="stat-label">Relay Types</div>
+                    </div>
+                    <div class="stat-box stat-box-platforms">
+                        <span class="stat-icon"><i data-lucide="server-cog"></i></span>
+                        <div class="stat-value" id="platformStat" data-count="__PLATFORM_COUNT__">0</div>
+                        <div class="stat-label">Platform names</div>
+                    </div>
+                    <div class="stat-box stat-box-asns">
+                        <span class="stat-icon"><i data-lucide="waypoints"></i></span>
+                        <div class="stat-value" id="asnStat" data-count="__ASN_COUNT__">0</div>
+                        <div class="stat-label">ASNs</div>
+                    </div>
+                    <div class="stat-box stat-box-countries">
+                        <span class="stat-icon"><i data-lucide="map"></i></span>
+                        <div class="stat-value" id="countryStat" data-count="__COUNTRY_COUNT__">0</div>
+                        <div class="stat-label">Countries</div>
+                    </div>
+                    <div class="stat-box stat-box-ipv6">
+                        <span class="stat-icon"><i data-lucide="satellite"></i></span>
+                        <div class="stat-value" id="ipv6Stat" data-count="__IPV6_COUNT__/__TOTAL_COUNT__">0/__TOTAL_COUNT__</div>
+                        <div class="stat-label">IPv6 Enabled</div>
+                    </div>
                 </div>
-                <div class="stat-box stat-box-asns">
-                    <span class="stat-icon"><i data-lucide="waypoints"></i></span>
-                    <div class="stat-value" id="asnStat" data-count="__ASN_COUNT__">0</div>
-                    <div class="stat-label">ASNs</div>
+            </section>
+            <section class="card relay-atlas" id="relay-atlas" aria-labelledby="atlas-title">
+                <div class="explorer-section-heading"><div><span class="explorer-eyebrow">GEOGRAPHY &amp; DIVERSITY</span><h2 id="atlas-title"><span class="emoji-icon"><i data-lucide="globe"></i></span><span class="atlas-heading-text">Shinobi Relays <span class="gradient-text">around the world</span></span></h2></div><a class="explorer-link" href="#relays">Browse the relays ↓</a></div>
+                <div class="atlas-globe" hidden>
+                    <div class="earth-stage">
+                        <canvas id="relayGlobe" data-land-version="__GLOBE_LAND_VERSION__" tabindex="0" role="img" aria-label="Rotating globe of public relay cities" aria-describedby="globeHelp"></canvas>
+                        <button id="earthSpin" type="button" aria-label="Pause rotation" title="Pause rotation"><i data-lucide="pause"></i></button>
+                        <button id="earthMap" type="button" aria-haspopup="dialog"><i data-lucide="map"></i>Full map</button>
+                    </div>
+                    <div class="earth-picker">
+                        <div class="city-picker">
+                        <button type="button" id="earthLocation" aria-expanded="false" aria-controls="cityPanel" aria-haspopup="dialog">
+                            <i data-lucide="map-pin"></i><span>Explore public relays</span><i data-lucide="chevron-down"></i>
+                        </button>
+                        <div id="cityPanel" role="dialog" aria-label="Find a relay" hidden>
+                            <label class="city-search">
+                                <i data-lucide="search"></i>
+                                <input id="citySearch" type="text" role="combobox" aria-label="Search public relays" placeholder="City, country or relay" autocomplete="off" spellcheck="false" aria-controls="cityResults" aria-expanded="true" aria-autocomplete="list">
+                                <span id="cityCount"></span>
+                            </label>
+                            <div id="cityResults" role="listbox" aria-label="Public relay locations"></div>
+                            <span id="cityEmpty" role="status" hidden>No matching relays</span>
+                        </div>
+                    </div>
+                        <button id="earthOpen" type="button">View card ↗</button>
+                    </div>
+                    <div class="earth-caption">
+                        <span id="globeHelp">Drag or use arrow keys</span>
+                        <span id="earthLegend" aria-live="polite"></span>
+                    </div>
                 </div>
-                <div class="stat-box stat-box-countries">
-                    <span class="stat-icon"><i data-lucide="map"></i></span>
-                    <div class="stat-value" id="countryStat" data-count="__COUNTRY_COUNT__">0</div>
-                    <div class="stat-label">Countries</div>
-                </div>
-                <div class="stat-box stat-box-ipv6">
-                    <span class="stat-icon"><i data-lucide="satellite"></i></span>
-                    <div class="stat-value" id="ipv6Stat" data-count="__IPV6_COUNT__/__TOTAL_COUNT__">0/__TOTAL_COUNT__</div>
-                    <div class="stat-label">IPv6 Enabled</div>
-                </div>
-            </div>
-        </section>
-        <section class="card relay-atlas" id="relay-atlas" aria-labelledby="atlas-title">
-            <div class="explorer-section-heading"><div><span class="explorer-eyebrow">GEOGRAPHY &amp; DIVERSITY</span><h2 id="atlas-title"><span class="emoji-icon"><i data-lucide="globe"></i></span><span class="atlas-heading-text">Shinobi Relays <span class="gradient-text">around the world</span></span></h2></div><a class="explorer-link" href="#relays">Browse the relays ↓</a></div>
-            <!-- RELAY_ATLAS -->
-        </section>
+                <!-- RELAY_ATLAS -->
+            </section>
+        </div>
+        <div class="fleet-switch" role="group" aria-label="Choose relay inventory" hidden>
+            <button type="button" aria-controls="relays" aria-pressed="true"><i data-lucide="server"></i>Primary Relays <span>__PUBLIC_COUNT__</span></button>
+            <button type="button" aria-controls="bridges" aria-pressed="false"><i data-lucide="git-branch"></i>Bridge Relays <span>__BRIDGE_COUNT__</span></button>
+        </div>
         <section class="card" id="relays">
             <h2>
                 <span class="emoji-icon"><i data-lucide="server"></i></span>
                 <span class="gradient-text">Primary Relays</span><span class="section-count" id="publicRelaySectionCount">__PUBLIC_COUNT__</span>
             </h2>
-            <p>Platform names reflect Tor’s configured descriptor field and can differ from the host OS. The <span data-tooltip="Entry nodes with proven stability that clients use for 2-3 months to prevent profiling attacks">
+            <p>Tor’s reported platform can differ from the host OS. A <span data-tooltip="Entry nodes with proven stability that clients use for 2-3 months to prevent profiling attacks">
                     <span class="tooltip-underline"><b>Guard</b></span>
-                </span> is your long‑term entry point into the Tor network, and the <span data-tooltip="Final hop where traffic exits to the public internet">
+                </span> is your entry point into Tor. An <span data-tooltip="Final hop where traffic exits to the public internet">
                     <span class="tooltip-underline"><b>Exit</b></span>
-                </span> relay is where traffic leaves Tor towards its final destination. </p>
+                </span> relay sends traffic to its destination.</p>
             <div class="filter-bar">
                 <div class="relay-view-switch" role="group" aria-label="Relay display">
                     <button type="button" id="relayCardsView" aria-controls="relayRegionContainer" class="filter-chip active" aria-pressed="true"><span class="chip-icon"><i data-lucide="layout-grid"></i></span>Cards</button>
@@ -316,270 +350,273 @@
                 <span class="emoji-icon"><i data-lucide="mail"></i></span>
                 <span class="gradient-text">Contact &amp; Abuse Info</span>
             </h2>
-            <p class="contact-intro">Maintained by <b>rE-Bo0t.bx1</b>. For relay enquiries or abuse reports, use the address below.</p>
-            <div class="contact-grid">
-                <div class="contact-box contact-email">
-                    <span class="c-label"><span class="row-icon"><i data-lucide="mail"></i></span>Operator Email</span>
-                    <!--email_off--><a href="mailto:r3bo0tbx1@brokenbotnet.com" class="c-value">r3bo0tbx1@brokenbotnet.com</a><!--/email_off-->
+            <div class="contact-columns">
+                <div class="contact-operator">
+                    <h3><i data-lucide="send"></i> Contact the operator</h3>
+                    <p>Send relay questions and abuse reports to <b>rE-Bo0t.bx1</b>.</p>
+                    <div class="contact-row">
+                        <i data-lucide="mail"></i>
+                        <!--email_off--><a href="mailto:r3bo0tbx1@brokenbotnet.com">r3bo0tbx1@brokenbotnet.com</a><!--/email_off-->
+                        <button class="copy-btn family-copy" type="button" data-copy="r3bo0tbx1@brokenbotnet.com" aria-label="Copy operator email">Copy</button>
+                    </div>
+                    <a class="contact-row" href="0xB3BD6196E1CFBFB4.asc" target="_blank" rel="noopener noreferrer">
+                        <i data-lucide="key-round"></i><span>PGP public key <code>0xB3BD6196E1CFBFB4</code></span><i data-lucide="arrow-up-right"></i>
+                    </a>
+                    <div class="contact-policies">
+                        <span><i data-lucide="shield-check"></i>No logs stored</span>
+                        <span><i data-lucide="network"></i>Common carrier</span>
+                    </div>
                 </div>
-                <div class="contact-box contact-key">
-                    <span class="c-label"><span class="row-icon"><i data-lucide="key-round"></i></span>PGP Public Key</span>
-                    <a href="0xB3BD6196E1CFBFB4.asc" target="_blank" rel="noopener noreferrer" class="c-value">0xB3BD6196E1CFBFB4</a>
-                </div>
-                <div class="contact-box contact-policy">
-                    <span class="c-label"><span class="row-icon"><i data-lucide="scroll-text"></i></span>Logs Policy</span>
-                    <span class="c-value danger-text">No Logs Stored</span>
-                </div>
-                <div class="contact-box contact-policy">
-                    <span class="c-label"><span class="row-icon"><i data-lucide="file-check"></i></span>Network Policy</span>
-                    <span class="c-value safe-text">Common Carrier</span>
+                <div class="contact-proof">
+                    <h3><i data-lucide="badge-check"></i> Verify relay ownership</h3>
+                    <div class="proof-files" aria-label="Relay proof files">
+                        <a class="proof-link" href=".well-known/tor-relay/rsa-fingerprint.txt" target="_blank" rel="noopener noreferrer"><span class="chip-icon"><i data-lucide="fingerprint"></i></span>RSA fingerprints</a>
+                        <a class="proof-link" href=".well-known/tor-relay/ed25519-master-pubkey.txt" target="_blank" rel="noopener noreferrer"><span class="chip-icon"><i data-lucide="key-round"></i></span>Ed25519 keys</a>
+                        <a class="proof-link proof-link--onion" href="onion-mirror.txt" target="_blank" rel="noopener noreferrer"><span class="chip-icon"><i data-lucide="onion"></i></span>Onion mirrors</a>
+                    </div>
+                    <div class="family-embedded" id="relay-family" role="group" aria-label="Family identities">
+                        <!-- RELAY_FAMILIES -->
+                    </div>
                 </div>
             </div>
-            <div class="proof-files" aria-label="Relay proof files">
-                <span class="proof-label"><span class="row-icon"><i data-lucide="badge-check"></i></span>Relay Proof</span>
-                <a class="proof-link" href=".well-known/tor-relay/rsa-fingerprint.txt" target="_blank" rel="noopener noreferrer"><span class="chip-icon"><i data-lucide="fingerprint"></i></span>RSA fingerprints</a>
-                <a class="proof-link" href=".well-known/tor-relay/ed25519-master-pubkey.txt" target="_blank" rel="noopener noreferrer"><span class="chip-icon"><i data-lucide="key-round"></i></span>ed25519 keys</a>
-                <a class="proof-link proof-link--onion" href="onion-mirror.txt" target="_blank" rel="noopener noreferrer"><span class="chip-icon"><i data-lucide="onion"></i></span>Onion mirrors</a>
-            </div>
-            <div class="family-embedded" id="relay-family" role="group" aria-label="Family identities">
-                <!-- RELAY_FAMILIES -->
-            </div>
-            <p class="abuse-notice">
-                <strong>Abuse Notice:</strong> If you've received traffic from exit IPs listed here, this originates from a Tor Exit Node. We cannot identify the originating user or source system.
-            </p>
-        </section>
-        <section class="card" id="glossary">
-            <h2>
-                <span class="emoji-icon"><i data-lucide="book-open"></i></span>
-                <span class="gradient-text">Glossary</span>
-            </h2>
-            <p class="glossary-intro">Quick reference for Tor network terminology used throughout this dashboard.</p>
-            <div class="glossary-sections">
-                <details class="glossary-group" name="relay-glossary">
-                    <summary class="glossary-group-title">Relay Types</summary>
-                    <div class="glossary-grid">
-                        <div class="glossary-item">
-                            <div class="glossary-header">
-                                <span class="glossary-icon"><i data-lucide="git-branch"></i></span>
-                                <h3 class="glossary-title">Bridge</h3>
-                            </div>
-                            <p class="glossary-text">Unlisted Tor entry relay used when public relays are blocked.</p>
-                        </div>
-                        <div class="glossary-item">
-                            <div class="glossary-header">
-                                <span class="glossary-icon"><i data-lucide="shield"></i></span>
-                                <h3 class="glossary-title">Guard</h3>
-                            </div>
-                            <p class="glossary-text">Long-term first hop selected for stability and bandwidth.</p>
-                        </div>
-                        <div class="glossary-item">
-                            <div class="glossary-header">
-                                <span class="glossary-icon"><i data-lucide="shuffle"></i></span>
-                                <h3 class="glossary-title">Middle Relay</h3>
-                            </div>
-                            <p class="glossary-text">Intermediate hop between entry and exit relays.</p>
-                        </div>
-                        <div class="glossary-item">
-                            <div class="glossary-header">
-                                <span class="glossary-icon"><i data-lucide="door-open"></i></span>
-                                <h3 class="glossary-title">Exit Node</h3>
-                            </div>
-                            <p class="glossary-text">Final hop that connects Tor traffic to the public internet.</p>
-                        </div>
-                    </div>
-                </details>
-                <details class="glossary-group" name="relay-glossary">
-                    <summary class="glossary-group-title">Bridge Terms</summary>
-                    <div class="glossary-grid">
-                        <div class="glossary-item">
-                            <div class="glossary-header">
-                                <span class="glossary-icon"><i data-lucide="lock-keyhole"></i></span>
-                                <h3 class="glossary-title">Pluggable Transport</h3>
-                            </div>
-                            <p class="glossary-text">Protocol wrapper that disguises Tor traffic.</p>
-                        </div>
-                        <div class="glossary-item">
-                            <div class="glossary-header">
-                                <span class="glossary-icon"><i data-lucide="venetian-mask"></i></span>
-                                <h3 class="glossary-title">Obfs4</h3>
-                            </div>
-                            <p class="glossary-text">Bridge transport that makes Tor traffic look random.</p>
-                        </div>
-                    </div>
-                </details>
-                <details class="glossary-group" name="relay-glossary">
-                    <summary class="glossary-group-title">Flags</summary>
-                    <div class="glossary-grid">
-                        <div class="glossary-item">
-                            <div class="glossary-header">
-                                <span class="glossary-icon"><i data-lucide="circle-check"></i></span>
-                                <h3 class="glossary-title">Running Flag</h3>
-                            </div>
-                            <p class="glossary-text">Relay is currently reachable.</p>
-                        </div>
-                        <div class="glossary-item">
-                            <div class="glossary-header">
-                                <span class="glossary-icon"><i data-lucide="zap"></i></span>
-                                <h3 class="glossary-title">Fast Flag</h3>
-                            </div>
-                            <p class="glossary-text">Relay meets the network speed threshold.</p>
-                        </div>
-                        <div class="glossary-item">
-                            <div class="glossary-header">
-                                <span class="glossary-icon"><i data-lucide="target"></i></span>
-                                <h3 class="glossary-title">Stable Flag</h3>
-                            </div>
-                            <p class="glossary-text">Relay has enough uptime for long-lived circuits.</p>
-                        </div>
-                        <div class="glossary-item">
-                            <div class="glossary-header">
-                                <span class="glossary-icon"><i data-lucide="folder"></i></span>
-                                <h3 class="glossary-title">HSDir Flag</h3>
-                            </div>
-                            <p class="glossary-text">Relay can store onion service descriptors.</p>
-                        </div>
-                        <div class="glossary-item">
-                            <div class="glossary-header">
-                                <span class="glossary-icon"><i data-lucide="badge-check"></i></span>
-                                <h3 class="glossary-title">Valid Flag</h3>
-                            </div>
-                            <p class="glossary-text">Relay is recognized in the Tor consensus.</p>
-                        </div>
-                        <div class="glossary-item">
-                            <div class="glossary-header">
-                                <span class="glossary-icon"><i data-lucide="clock-alert"></i></span>
-                                <h3 class="glossary-title">StaleDesc Flag</h3>
-                            </div>
-                            <p class="glossary-text">Relay descriptor is older than expected.</p>
-                        </div>
-                        <div class="glossary-item">
-                            <div class="glossary-header">
-                                <span class="glossary-icon"><i data-lucide="shield"></i></span>
-                                <h3 class="glossary-title">Guard Flag</h3>
-                            </div>
-                            <p class="glossary-text">Relay is suitable for entry-guard use.</p>
-                        </div>
-                        <div class="glossary-item">
-                            <div class="glossary-header">
-                                <span class="glossary-icon"><i data-lucide="octagon-alert"></i></span>
-                                <h3 class="glossary-title">BadExit Flag</h3>
-                            </div>
-                            <p class="glossary-text">Exit relay is marked unsafe for use.</p>
-                        </div>
-                    </div>
-                </details>
-                <details class="glossary-group" name="relay-glossary">
-                    <summary class="glossary-group-title">Network Data</summary>
-                    <div class="glossary-grid">
-                        <div class="glossary-item">
-                            <div class="glossary-header">
-                                <span class="glossary-icon"><i data-lucide="waypoints"></i></span>
-                                <h3 class="glossary-title">Onionoo</h3>
-                            </div>
-                            <p class="glossary-text">Tor Project API powering live flags, bandwidth, and running status.</p>
-                        </div>
-                        <div class="glossary-item">
-                            <div class="glossary-header">
-                                <span class="glossary-icon"><i data-lucide="fingerprint"></i></span>
-                                <h3 class="glossary-title">Fingerprint</h3>
-                            </div>
-                            <p class="glossary-text">40-character relay identity key identifier.</p>
-                        </div>
-                        <div class="glossary-item">
-                            <div class="glossary-header">
-                                <span class="glossary-icon"><i data-lucide="bar-chart-3"></i></span>
-                                <h3 class="glossary-title">Bandwidth</h3>
-                            </div>
-                            <p class="glossary-text">Advertised relay capacity per second.</p>
-                        </div>
-                        <div class="glossary-item">
-                            <div class="glossary-header">
-                                <span class="glossary-icon"><i data-lucide="route"></i></span>
-                                <h3 class="glossary-title">Exit Policy</h3>
-                            </div>
-                            <p class="glossary-text">Rules for what an exit relay allows.</p>
-                        </div>
-                        <div class="glossary-item">
-                            <div class="glossary-header">
-                                <span class="glossary-icon"><i data-lucide="globe"></i></span>
-                                <h3 class="glossary-title">Consensus</h3>
-                            </div>
-                            <p class="glossary-text">Current shared view of Tor relays and flags.</p>
-                        </div>
-                    </div>
-                </details>
+            <div class="abuse-notice">
+                <i data-lucide="info"></i>
+                <p><strong>Reporting abuse?</strong> Include the exit IP, port and timestamp with its time zone. A Tor exit IP identifies the relay. We can’t use it to identify the person who made the connection.</p>
             </div>
         </section>
-        <section class="card" id="faq">
-            <h2>
-                <span class="emoji-icon"><i data-lucide="circle-help"></i></span>
-                <span class="gradient-text">Frequently Asked Questions</span>
-            </h2>
-            <div class="faq-section">
-                <div class="faq-item">
-                    <button class="faq-question" id="faq-bridge-question" type="button" aria-expanded="false" aria-controls="faq-bridge-answer">
-                        <span class="faq-question-text">
-                            <span class="row-icon"><i data-lucide="git-branch"></i></span>
-                            <span>What is a Tor Bridge?</span>
-                        </span>
-                        <span class="faq-toggle">+</span>
-                    </button>
-                    <div class="faq-answer" id="faq-bridge-answer" role="region" aria-labelledby="faq-bridge-question" aria-hidden="true"> A Bridge is an unlisted Tor relay that doesn't appear in the public directory. It uses obfuscation techniques (like Obfs4) to disguise Tor traffic, helping users bypass censorship in countries where Tor is blocked. </div>
+        <div class="reference-pair">
+            <section class="card" id="glossary">
+                <h2>
+                    <span class="emoji-icon"><i data-lucide="book-open"></i></span>
+                    <span class="gradient-text">Glossary</span>
+                </h2>
+                <p class="glossary-intro">Browse the terms used on this dashboard.</p>
+                <div class="glossary-sections">
+                    <details class="glossary-group" name="relay-glossary">
+                        <summary class="glossary-group-title"><i data-lucide="route"></i><span>Relay Types<small>Bridge, guard, middle and exit</small></span><span class="term-count">4</span></summary>
+                        <div class="glossary-grid">
+                            <div class="glossary-item">
+                                <div class="glossary-header">
+                                    <span class="glossary-icon"><i data-lucide="git-branch"></i></span>
+                                    <h3 class="glossary-title">Bridge</h3>
+                                </div>
+                                <p class="glossary-text">Unlisted Tor entry relay used when public relays are blocked.</p>
+                            </div>
+                            <div class="glossary-item">
+                                <div class="glossary-header">
+                                    <span class="glossary-icon"><i data-lucide="shield"></i></span>
+                                    <h3 class="glossary-title">Guard</h3>
+                                </div>
+                                <p class="glossary-text">Long-term first hop selected for stability and bandwidth.</p>
+                            </div>
+                            <div class="glossary-item">
+                                <div class="glossary-header">
+                                    <span class="glossary-icon"><i data-lucide="shuffle"></i></span>
+                                    <h3 class="glossary-title">Middle Relay</h3>
+                                </div>
+                                <p class="glossary-text">Intermediate hop between entry and exit relays.</p>
+                            </div>
+                            <div class="glossary-item">
+                                <div class="glossary-header">
+                                    <span class="glossary-icon"><i data-lucide="door-open"></i></span>
+                                    <h3 class="glossary-title">Exit Node</h3>
+                                </div>
+                                <p class="glossary-text">Final hop that connects Tor traffic to the public internet.</p>
+                            </div>
+                        </div>
+                    </details>
+                    <details class="glossary-group" name="relay-glossary">
+                        <summary class="glossary-group-title"><i data-lucide="git-branch"></i><span>Bridge Terms<small>Pluggable transports and obfs4</small></span><span class="term-count">2</span></summary>
+                        <div class="glossary-grid">
+                            <div class="glossary-item">
+                                <div class="glossary-header">
+                                    <span class="glossary-icon"><i data-lucide="lock-keyhole"></i></span>
+                                    <h3 class="glossary-title">Pluggable Transport</h3>
+                                </div>
+                                <p class="glossary-text">Protocol wrapper that disguises Tor traffic.</p>
+                            </div>
+                            <div class="glossary-item">
+                                <div class="glossary-header">
+                                    <span class="glossary-icon"><i data-lucide="venetian-mask"></i></span>
+                                    <h3 class="glossary-title">Obfs4</h3>
+                                </div>
+                                <p class="glossary-text">Bridge transport that makes Tor traffic look random.</p>
+                            </div>
+                        </div>
+                    </details>
+                    <details class="glossary-group" name="relay-glossary">
+                        <summary class="glossary-group-title"><i data-lucide="flag"></i><span>Flags<small>Running, Fast, Stable and more</small></span><span class="term-count">8</span></summary>
+                        <div class="glossary-grid">
+                            <div class="glossary-item">
+                                <div class="glossary-header">
+                                    <span class="glossary-icon"><i data-lucide="circle-check"></i></span>
+                                    <h3 class="glossary-title">Running Flag</h3>
+                                </div>
+                                <p class="glossary-text">Relay is currently reachable.</p>
+                            </div>
+                            <div class="glossary-item">
+                                <div class="glossary-header">
+                                    <span class="glossary-icon"><i data-lucide="zap"></i></span>
+                                    <h3 class="glossary-title">Fast Flag</h3>
+                                </div>
+                                <p class="glossary-text">Relay meets the network speed threshold.</p>
+                            </div>
+                            <div class="glossary-item">
+                                <div class="glossary-header">
+                                    <span class="glossary-icon"><i data-lucide="target"></i></span>
+                                    <h3 class="glossary-title">Stable Flag</h3>
+                                </div>
+                                <p class="glossary-text">Relay has enough uptime for long-lived circuits.</p>
+                            </div>
+                            <div class="glossary-item">
+                                <div class="glossary-header">
+                                    <span class="glossary-icon"><i data-lucide="folder"></i></span>
+                                    <h3 class="glossary-title">HSDir Flag</h3>
+                                </div>
+                                <p class="glossary-text">Relay can store onion service descriptors.</p>
+                            </div>
+                            <div class="glossary-item">
+                                <div class="glossary-header">
+                                    <span class="glossary-icon"><i data-lucide="badge-check"></i></span>
+                                    <h3 class="glossary-title">Valid Flag</h3>
+                                </div>
+                                <p class="glossary-text">Relay is recognized in the Tor consensus.</p>
+                            </div>
+                            <div class="glossary-item">
+                                <div class="glossary-header">
+                                    <span class="glossary-icon"><i data-lucide="clock-alert"></i></span>
+                                    <h3 class="glossary-title">StaleDesc Flag</h3>
+                                </div>
+                                <p class="glossary-text">Relay descriptor is older than expected.</p>
+                            </div>
+                            <div class="glossary-item">
+                                <div class="glossary-header">
+                                    <span class="glossary-icon"><i data-lucide="shield"></i></span>
+                                    <h3 class="glossary-title">Guard Flag</h3>
+                                </div>
+                                <p class="glossary-text">Relay is suitable for entry-guard use.</p>
+                            </div>
+                            <div class="glossary-item">
+                                <div class="glossary-header">
+                                    <span class="glossary-icon"><i data-lucide="octagon-alert"></i></span>
+                                    <h3 class="glossary-title">BadExit Flag</h3>
+                                </div>
+                                <p class="glossary-text">Exit relay is marked unsafe for use.</p>
+                            </div>
+                        </div>
+                    </details>
+                    <details class="glossary-group" name="relay-glossary">
+                        <summary class="glossary-group-title"><i data-lucide="chart-no-axes-combined"></i><span>Network Data<small>Fingerprints, bandwidth and consensus</small></span><span class="term-count">5</span></summary>
+                        <div class="glossary-grid">
+                            <div class="glossary-item">
+                                <div class="glossary-header">
+                                    <span class="glossary-icon"><i data-lucide="waypoints"></i></span>
+                                    <h3 class="glossary-title">Onionoo</h3>
+                                </div>
+                                <p class="glossary-text">Tor Project API powering live flags, bandwidth, and running status.</p>
+                            </div>
+                            <div class="glossary-item">
+                                <div class="glossary-header">
+                                    <span class="glossary-icon"><i data-lucide="fingerprint"></i></span>
+                                    <h3 class="glossary-title">Fingerprint</h3>
+                                </div>
+                                <p class="glossary-text">40-character relay identity key identifier.</p>
+                            </div>
+                            <div class="glossary-item">
+                                <div class="glossary-header">
+                                    <span class="glossary-icon"><i data-lucide="bar-chart-3"></i></span>
+                                    <h3 class="glossary-title">Bandwidth</h3>
+                                </div>
+                                <p class="glossary-text">Advertised relay capacity per second.</p>
+                            </div>
+                            <div class="glossary-item">
+                                <div class="glossary-header">
+                                    <span class="glossary-icon"><i data-lucide="route"></i></span>
+                                    <h3 class="glossary-title">Exit Policy</h3>
+                                </div>
+                                <p class="glossary-text">Rules for what an exit relay allows.</p>
+                            </div>
+                            <div class="glossary-item">
+                                <div class="glossary-header">
+                                    <span class="glossary-icon"><i data-lucide="globe"></i></span>
+                                    <h3 class="glossary-title">Consensus</h3>
+                                </div>
+                                <p class="glossary-text">Current shared view of Tor relays and flags.</p>
+                            </div>
+                        </div>
+                    </details>
                 </div>
-                <div class="faq-item">
-                    <button class="faq-question" id="faq-guard-question" type="button" aria-expanded="false" aria-controls="faq-guard-answer">
-                        <span class="faq-question-text">
-                            <span class="row-icon"><i data-lucide="shield"></i></span>
-                            <span>What's the difference between Guard and Middle relays?</span>
-                        </span>
-                        <span class="faq-toggle">+</span>
-                    </button>
-                    <div class="faq-answer" id="faq-guard-answer" role="region" aria-labelledby="faq-guard-question" aria-hidden="true">
-                        <strong>Guard relays</strong> are your first hop with proven stability and uptime, protecting against timing attacks by maintaining long-term connections. <strong>Middle relays</strong> are intermediate hops that can't see both source and destination, providing additional anonymity layers without special requirements.
+            </section>
+            <section class="card" id="faq">
+                <h2>
+                    <span class="emoji-icon"><i data-lucide="circle-help"></i></span>
+                    <span class="gradient-text">Frequently Asked Questions</span>
+                </h2>
+                <a class="reference-link" href="https://community.torproject.org/relay/types-of-relays/" target="_blank" rel="noopener noreferrer">Tor Project relay guide <i data-lucide="arrow-up-right"></i></a>
+                <div class="faq-section">
+                    <div class="faq-item">
+                        <button class="faq-question" id="faq-bridge-question" type="button" aria-expanded="false" aria-controls="faq-bridge-answer">
+                            <span class="faq-question-text">
+                                <span class="row-icon"><i data-lucide="git-branch"></i></span>
+                                <span>What is a Tor bridge?</span>
+                            </span>
+                            <span class="faq-toggle" aria-hidden="true">+</span>
+                        </button>
+                        <div class="faq-answer" id="faq-bridge-answer" role="region" aria-labelledby="faq-bridge-question" aria-hidden="true">A bridge is an entry relay whose address stays out of the public relay directory. It can help you connect where public relays are blocked.</div>
+                    </div>
+                    <div class="faq-item">
+                        <button class="faq-question" id="faq-guard-question" type="button" aria-expanded="false" aria-controls="faq-guard-answer">
+                            <span class="faq-question-text">
+                                <span class="row-icon"><i data-lucide="shield"></i></span>
+                                <span>How do guards and middle relays differ?</span>
+                            </span>
+                            <span class="faq-toggle" aria-hidden="true">+</span>
+                        </button>
+                        <div class="faq-answer" id="faq-guard-answer" role="region" aria-labelledby="faq-guard-question" aria-hidden="true">A guard is the first relay your Tor client connects to. Your client tends to keep using the same small set of guards. A middle relay passes traffic between the other relays in a circuit.</div>
+                    </div>
+                    <div class="faq-item">
+                        <button class="faq-question" id="faq-exit-question" type="button" aria-expanded="false" aria-controls="faq-exit-answer">
+                            <span class="faq-question-text">
+                                <span class="row-icon"><i data-lucide="door-open"></i></span>
+                                <span>Why run an exit relay?</span>
+                            </span>
+                            <span class="faq-toggle" aria-hidden="true">+</span>
+                        </button>
+                        <div class="faq-answer" id="faq-exit-answer" role="region" aria-labelledby="faq-exit-question" aria-hidden="true">Exit relays connect Tor users to sites on the public internet. Those sites see the exit’s IP address, so the operator also handles abuse reports about traffic from that address.</div>
+                    </div>
+                    <div class="faq-item">
+                        <button class="faq-question" id="faq-privacy-question" type="button" aria-expanded="false" aria-controls="faq-privacy-answer">
+                            <span class="faq-question-text">
+                                <span class="row-icon"><i data-lucide="lock"></i></span>
+                                <span>How does Tor protect my privacy?</span>
+                            </span>
+                            <span class="faq-toggle" aria-hidden="true">+</span>
+                        </button>
+                        <div class="faq-answer" id="faq-privacy-answer" role="region" aria-labelledby="faq-privacy-question" aria-hidden="true">Tor wraps traffic in layers of encryption. Each relay removes one layer and forwards the traffic to the next hop. On a typical web circuit, the guard sees your IP address and the exit sees the destination.</div>
+                    </div>
+                    <div class="faq-item">
+                        <button class="faq-question" id="faq-obfs4-question" type="button" aria-expanded="false" aria-controls="faq-obfs4-answer">
+                            <span class="faq-question-text">
+                                <span class="row-icon"><i data-lucide="globe"></i></span>
+                                <span>What does obfs4 do?</span>
+                            </span>
+                            <span class="faq-toggle" aria-hidden="true">+</span>
+                        </button>
+                        <div class="faq-answer" id="faq-obfs4-answer" role="region" aria-labelledby="faq-obfs4-question" aria-hidden="true">obfs4 is a pluggable transport that makes the connection to a bridge look like random bytes. This makes it harder for a network filter to recognise Tor traffic.</div>
+                    </div>
+                    <div class="faq-item">
+                        <button class="faq-question" id="faq-traffic-question" type="button" aria-expanded="false" aria-controls="faq-traffic-answer">
+                            <span class="faq-question-text">
+                                <span class="row-icon"><i data-lucide="eye"></i></span>
+                                <span>Can a relay operator read my traffic?</span>
+                            </span>
+                            <span class="faq-toggle" aria-hidden="true">+</span>
+                        </button>
+                        <div class="faq-answer" id="faq-traffic-answer" role="region" aria-labelledby="faq-traffic-question" aria-hidden="true">Guards and middle relays forward encrypted traffic. An exit can read unencrypted traffic leaving Tor. HTTPS keeps the contents of your connection encrypted all the way to the website.</div>
                     </div>
                 </div>
-                <div class="faq-item">
-                    <button class="faq-question" id="faq-exit-question" type="button" aria-expanded="false" aria-controls="faq-exit-answer">
-                        <span class="faq-question-text">
-                            <span class="row-icon"><i data-lucide="door-open"></i></span>
-                            <span>Why run an Exit node?</span>
-                        </span>
-                        <span class="faq-toggle">+</span>
-                    </button>
-                    <div class="faq-answer" id="faq-exit-answer" role="region" aria-labelledby="faq-exit-question" aria-hidden="true"> Exit nodes are the final hop before traffic reaches the internet. They're critical for network health but require careful management, proper abuse handling, and legal understanding. Running an exit provides maximum impact for internet freedom but comes with higher responsibility. </div>
-                </div>
-                <div class="faq-item">
-                    <button class="faq-question" id="faq-privacy-question" type="button" aria-expanded="false" aria-controls="faq-privacy-answer">
-                        <span class="faq-question-text">
-                            <span class="row-icon"><i data-lucide="lock"></i></span>
-                            <span>How is privacy protected?</span>
-                        </span>
-                        <span class="faq-toggle">+</span>
-                    </button>
-                    <div class="faq-answer" id="faq-privacy-answer" role="region" aria-labelledby="faq-privacy-question" aria-hidden="true"> Tor uses onion routing with exactly three hops: either Guard → Middle → Exit, or Bridge → Middle → Exit for censored users. Each relay only knows the previous and next hop, never the full path. All traffic between relays is encrypted, and we maintain a strict no-logs policy. We cannot and do not track user activity. </div>
-                </div>
-                <div class="faq-item">
-                    <button class="faq-question" id="faq-obfs4-question" type="button" aria-expanded="false" aria-controls="faq-obfs4-answer">
-                        <span class="faq-question-text">
-                            <span class="row-icon"><i data-lucide="globe"></i></span>
-                            <span>What is Obfs4 transport?</span>
-                        </span>
-                        <span class="faq-toggle">+</span>
-                    </button>
-                    <div class="faq-answer" id="faq-obfs4-answer" role="region" aria-labelledby="faq-obfs4-question" aria-hidden="true"> Obfs4 (Obfuscation 4) is a pluggable transport that makes Tor traffic look like random data instead of identifiable Tor connections. It helps users bypass Deep Packet Inspection (DPI) and censorship systems that block Tor. </div>
-                </div>
-                <div class="faq-item">
-                    <button class="faq-question" id="faq-traffic-question" type="button" aria-expanded="false" aria-controls="faq-traffic-answer">
-                        <span class="faq-question-text">
-                            <span class="row-icon"><i data-lucide="eye"></i></span>
-                            <span>Can you see my traffic?</span>
-                        </span>
-                        <span class="faq-toggle">+</span>
-                    </button>
-                    <div class="faq-answer" id="faq-traffic-answer" role="region" aria-labelledby="faq-traffic-question" aria-hidden="true"> No. Guard and Middle relays see encrypted traffic they cannot decrypt. Only Exit nodes see unencrypted traffic to final destinations (use HTTPS!), but never the original source. We maintain zero logs, even if compelled, we have nothing to provide. </div>
-                </div>
-            </div>
-        </section>
+            </section>
+        </div>
         <section class="card donation-cta" id="donate" aria-labelledby="donation-title">
             <div class="donation-cta__logos" aria-hidden="true">
                 <span class="crypto-logo crypto-logo--bitcoin">

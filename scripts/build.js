@@ -256,6 +256,8 @@ function versionAssets() {
         __LUCIDE_JS_VERSION__: contentVersion(path.join('src', 'js', 'lucide.min.js')),
         __SHINOBI_JS_VERSION__: contentVersion(path.join('src', 'js', 'shinobi.js')),
         __RELAY_STATS_JS_VERSION__: contentVersion(path.join('src', 'js', 'relay-stats.js')),
+        __GLOBE_LAND_VERSION__: contentVersion(path.join('src', 'maps', 'world-land.svg')),
+        __RELAY_GLOBE_JS_VERSION__: contentVersion(path.join('src', 'js', 'relay-globe.js')),
         __RELAY_EXPLORER_JS_VERSION__: contentVersion(path.join('src', 'js', 'relay-explorer.js')),
         __RELAY_MAP_JS_VERSION__: contentVersion(path.join('src', 'js', 'relay-map.js')),
         __MAP_LAND_VERSION__: contentVersion(path.join('src', 'maps', 'world-land.png')),

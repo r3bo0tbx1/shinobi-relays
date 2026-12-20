@@ -925,6 +925,8 @@ footer .canary-link:hover {
         font-size: 1.75rem;
     }
 
+    .hero-actions .fleet-link:last-child { grid-column: 1 / -1; }
+
     .hero-actions {
         display: grid;
         grid-template-columns: 1fr 1fr;
