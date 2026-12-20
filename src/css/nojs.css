@@ -198,7 +198,7 @@ h1 {
 
 .standard-link,
 .fleet-link,
-.section-nav a {
+.static-section-nav a {
     border: 1px solid rgba(88, 166, 255, 0.34);
     border-radius: 999px;
     background: var(--blue-soft);
@@ -301,14 +301,9 @@ h1 {
     white-space: nowrap;
 }
 
-.section-nav {
-    position: sticky;
-    top: 8px;
-    z-index: 10;
+.static-section-nav {
     display: flex;
-    width: 100%;
-    max-width: 100%;
-    flex-wrap: nowrap;
+    flex-wrap: wrap;
     gap: 6px;
     justify-content: flex-start;
     margin: 14px auto 32px;
@@ -316,10 +311,9 @@ h1 {
     border: 1px solid var(--line);
     border-radius: 10px;
     background: rgba(8, 10, 15, 0.94);
-    overflow-x: auto;
 }
 
-.section-nav a {
+.static-section-nav a {
     display: inline-flex;
     flex: 1 0 auto;
     justify-content: center;
@@ -331,8 +325,8 @@ h1 {
     font-size: 0.78rem;
 }
 
-.section-nav a:hover,
-.section-nav a:focus-visible {
+.static-section-nav a:hover,
+.static-section-nav a:focus-visible {
     border-color: rgba(88, 166, 255, 0.3);
     background: var(--blue-soft);
 }
@@ -340,7 +334,7 @@ h1 {
 .summary,
 .fleet-section,
 .support-section {
-    scroll-margin-top: 78px;
+    scroll-margin-top: 20px;
     margin-bottom: 42px;
 }
 
@@ -451,7 +445,7 @@ h1 {
 }
 
 .region {
-    scroll-margin-top: 78px;
+    scroll-margin-top: 20px;
     margin-top: 28px;
 }
 
@@ -890,12 +884,6 @@ footer .canary-link:hover {
         padding-top: 10px;
     }
 
-    .section-nav {
-        position: static;
-        width: 100%;
-        border-radius: 8px;
-    }
-
     .relay-grid,
     .bridge-grid {
         grid-template-columns: 1fr;
@@ -949,9 +937,16 @@ footer .canary-link:hover {
         gap: 10px;
     }
 
-    .section-nav a {
-        flex: 1 0 auto;
-        text-align: center;
+    .static-section-nav {
+        gap: 2px;
+        padding: 4px;
+        margin-bottom: 20px;
+    }
+
+    .static-section-nav a {
+        min-height: 44px;
+        padding: 6px 3px;
+        font-size: clamp(0.7rem, 3.2vw, 0.78rem);
     }
 
     .summary-grid {
@@ -988,11 +983,11 @@ footer .canary-link:hover {
     }
 }
 
-.static-dashboard:has(#overview:target) .section-nav a[href="#overview"],
-.static-dashboard:has(#relay-atlas:target) .section-nav a[href="#relay-atlas"],
-.static-dashboard:has(#relays:target, .region:target) .section-nav a[href="#relays"],
-.static-dashboard:has(#bridges:target) .section-nav a[href="#bridges"],
-.static-dashboard:has(#contact:target) .section-nav a[href="#contact"] {
+.static-dashboard:has(#overview:target) .static-section-nav a[href="#overview"],
+.static-dashboard:has(#relay-atlas:target) .static-section-nav a[href="#relay-atlas"],
+.static-dashboard:has(#relays:target, .region:target) .static-section-nav a[href="#relays"],
+.static-dashboard:has(#bridges:target) .static-section-nav a[href="#bridges"],
+.static-dashboard:has(#contact:target) .static-section-nav a[href="#contact"] {
     color: #e4f1fb;
     border-color: #507797;
     background: #233445;
