@@ -1,12 +1,28 @@
-function relayBlogLinks(hostname) {
+function relayBlogOrigin(hostname) {
     const mirrors = [
         'brokenbotqk7v7y3xpvr6ik7rofivu2dsr5rpkx6xons45reksaykuad.onion',
         'brokenbotcukepazwp3zhgxhh5jdklnm4kyxqduqrk5gxmh3xcmt7oad.onion',
     ];
     const blog = mirrors.find(host => hostname === 'relays.' + host);
+    return blog ? 'http://' + blog : 'https://brokenbot.net';
+}
+
+function relayBlogLinks(hostname) {
+    const origin = relayBlogOrigin(hostname);
     return {
-        article: blog ? 'http://' + blog + '/shinobi-utsusemi/' : 'https://brokenbot.net/shinobi-utsusemi/',
-        donate: blog ? 'http://' + blog + '/donate/' : 'https://brokenbot.net/donate/',
+        article: origin + '/shinobi-utsusemi/',
+        donate: origin + '/donate/',
+    };
+}
+
+function relayIncident(relay, { hostname = globalThis.location?.hostname, noJS = false } = {}) {
+    if (relay.kind !== 'public' || !relay.incidentPost) return null;
+    const match = /^\d{4}\/\d{2}\/\d{2}\/([a-z0-9-]+)$/.exec(relay.incidentPost);
+    if (!match) return null;
+    return {
+        label: 'Why ' + relay.name + ' went offline',
+        href: noJS ? 'https://brokenbotnet.com/nojs/' + relay.incidentPost + '/'
+            : relayBlogOrigin(hostname) + '/' + match[1] + '/',
     };
 }
 
@@ -67,5 +83,5 @@ function summarizeRelayInventory(relays) {
 }
 
 if (typeof module !== 'undefined' && module.exports) {
-    module.exports = { relayBlogLinks, summarizeRelayInventory, torPlatformName, platformProjects, relayFragment, relayFromHash };
+    module.exports = { relayBlogLinks, relayIncident, summarizeRelayInventory, torPlatformName, platformProjects, relayFragment, relayFromHash };
 }

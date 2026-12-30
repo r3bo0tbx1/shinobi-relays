@@ -244,6 +244,11 @@
 
 .relay-card .relay-header { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 9px 12px; }
 .relay-card .relay-title-section, .relay-card .relay-actions { display: contents; }
+.incident-link { display: inline-block; color: #ffd18c; font-size: 0.8rem; font-weight: 600; text-underline-offset: 3px; }
+.incident-link:hover, .incident-link:focus-visible { color: #fff0ce; text-decoration: underline; }
+.relay-header .incident-link { grid-column: 1 / -1; justify-self: start; }
+.relay-comparison-table .incident-link { margin-top: 4px; }
+.relay-description + .incident-link { margin-bottom: 12px; align-self: start; }
 .relay-card .relay-name { grid-column: 1; grid-row: 1; margin: 0; font-weight: 700; font-size: 1.08rem; }
 .relay-card .relay-badges { grid-column: 2; grid-row: 1; }
 .relay-card .relay-sub { grid-column: 1; grid-row: 2; min-width: 0; }

@@ -1,7 +1,7 @@
 const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
-const { summarizeRelayInventory, torPlatformName, platformProjects, relayFragment } = require('../src/js/relay-stats.js');
+const { summarizeRelayInventory, torPlatformName, platformProjects, relayFragment, relayIncident } = require('../src/js/relay-stats.js');
 const { locationCSS, renderAtlas, renderFamilies } = require('./explorer-build.js');
 
 const root = path.resolve(__dirname, '..');
@@ -132,6 +132,7 @@ function renderRelayCard(relay) {
   const kindLabel = isBridge ? 'Bridge' : relay.type === 'exit' ? 'Exit' : 'Middle/Guard';
   const relaySlug = String(relay.name || 'unknown').toLowerCase().replaceAll(/[^a-z0-9]+/g, '-');
   const fragment = relayFragment(relay);
+  const incident = relayIncident(relay, { noJS: true });
   const detailsId = `relay-details-${relaySlug}`;
   const detailsTitleId = `${detailsId}-title`;
   const platform = torPlatformName(relay) || 'Unknown platform';
@@ -170,6 +171,7 @@ function renderRelayCard(relay) {
     `<span class="relay-kind">${kindLabel}</span>`,
     '</header>',
     `<p class="relay-description">${escapeHTML(relay.tooltip || 'Tor relay operated by the Shinobi fleet.')}</p>`,
+    incident ? `<a class="incident-link" href="${escapeHTML(incident.href)}" target="_blank" rel="noopener noreferrer">${escapeHTML(incident.label)} ↗</a>` : '',
     '<div class="quick-facts">',
     isBridge ? bridgeChip(firstFact) : `<span>${escapeHTML(firstFact)}</span>`,
     isBridge ? bridgeChip('obfs4') : renderPlatform(platform),

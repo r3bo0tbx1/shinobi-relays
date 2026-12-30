@@ -179,6 +179,19 @@
             });
         }
 
+        function appendIncidentLink(parent, relay) {
+            const incident = relayIncident(relay);
+            if (!incident) return;
+            const link = createEl('a', {
+                className: 'incident-link',
+                text: incident.label + ' ↗',
+                target: '_blank',
+                rel: 'noopener noreferrer'
+            });
+            link.href = incident.href;
+            parent.append(link);
+        }
+
         function cardLink(relay, table = false) {
             const url = new URL(location.pathname, location.origin);
             url.hash = relayFragment(relay);
@@ -417,6 +430,8 @@
                     )
                 ));
             }
+
+            appendIncidentLink(titleSection, relay);
 
             const badgeMeta = relayTypeBadges[relay.type] || relayTypeBadges.middle;
             const actions = createEl('div', { className: 'relay-actions' },

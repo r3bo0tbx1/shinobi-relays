@@ -268,6 +268,7 @@
     "type": "middle",
     "region": "asia-oceania",
     "name": "Kuma",
+    "incidentPost": "2026/12/29/spoofed-abuse-reports",
     "emoji": "🐻",
     "tooltip": "熊 (Kuma) - Bear: Mighty and enduring, guarding circuits across the Russian wilds",
     "host": "ru-relay.brokenbotnet.com",

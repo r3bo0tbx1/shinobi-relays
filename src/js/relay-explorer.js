@@ -168,6 +168,7 @@
                 }
             } else {
                 identity.append(node('small', relay.host || ''));
+                appendIncidentLink(identity, relay);
                 const platform = node('td');
                 platform.append(platformChip(relay));
                 row.append(identity, node('td', relay.location || 'Unknown'), platform, node('td', relay.asn || 'Pending'));
@@ -234,6 +235,7 @@
             const meta = node('span', undefined, 'atlas-selected-meta');
             meta.append(platformChip(relay), ' · ', relay.asn || 'ASN pending');
             block.append(node('strong', `Shinobi${relay.name} ${relay.emoji || ''}`), node('span', relay.location), meta, node('span', state.text, `explorer-status ${state.className}`), button);
+            appendIncidentLink(block, relay);
             panel.append(block);
         }
         markSelected();
