@@ -1,6 +1,6 @@
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
-const { relayBlogLinks, summarizeRelayInventory, relayFragment, relayFromHash, torPlatformName, platformProjects } = require('../src/js/relay-stats.js');
+const { relayBlogLinks, relayIncident, summarizeRelayInventory, relayFragment, relayFromHash, torPlatformName, platformProjects } = require('../src/js/relay-stats.js');
 
 const inventory = [
     { kind: 'bridge', type: 'bridge' },
@@ -103,7 +103,17 @@ test('short links must be unique and must leave section anchors alone', () => {
     assert.equal(relayFromHash([a], '#relays'), undefined);
 });
 
-test('Utsusemi and donation links follow only the published relay mirrors', () => {
+test('incident links are optional and limited to public relay posts', () => {
+    const relay = { kind: 'public', name: 'Example', incidentPost: '2026/12/29/example' };
+    assert.equal(relayIncident(relay).href, 'https://brokenbot.net/example/');
+    assert.equal(relayIncident(relay, { noJS: true }).href, 'https://brokenbotnet.com/nojs/2026/12/29/example/');
+    assert.equal(relayIncident({ ...relay, kind: 'bridge' }), null);
+    assert.equal(relayIncident({ ...relay, incidentPost: 'https://example.com/' }), null);
+    delete relay.incidentPost;
+    assert.equal(relayIncident(relay), null);
+});
+
+test('blog links follow only the published relay mirrors', () => {
     const statement = require('node:fs').readFileSync(require.resolve('../onion-mirror.txt'), 'utf8');
     const mirrors = [...statement.matchAll(/^(?:Primary|Fallback):\s+http:\/\/relays\.([a-z2-7]{56}\.onion)\s*$/gm)];
     assert.equal(mirrors.length, 2);
@@ -114,6 +124,8 @@ test('Utsusemi and donation links follow only the published relay mirrors', () =
             article: 'http://' + host + '/shinobi-utsusemi/',
             donate: 'http://' + host + '/donate/',
         });
+        const relay = { kind: 'public', name: 'Example', incidentPost: '2026/12/29/example' };
+        assert.equal(relayIncident(relay, { hostname: 'relays.' + host }).href, 'http://' + host + '/example/');
         assert.deepEqual(relayBlogLinks('relays.' + host + '.example'), publicLinks);
     }
 });
